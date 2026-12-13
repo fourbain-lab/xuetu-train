@@ -16,7 +16,9 @@ h1{font-size:20px;font-weight:700}
 .pane{display:none}.pane.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
 .lab{font-size:12px;color:var(--dim);margin-bottom:6px;display:block}
-input,textarea{background:#0f1320;border:1px solid var(--line);color:var(--fg);border-radius:8px;height:40px;padding:0 10px;font-size:14px;width:100%;font-family:inherit}
+input,select,textarea{background:#0f1320;border:1px solid var(--line);color:var(--fg);border-radius:8px;height:40px;padding:0 10px;font-size:14px;width:100%;font-family:inherit;appearance:none;-webkit-appearance:none;outline:none}
+select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+option{background:#161b24;color:#f2f3f5}
 textarea{height:auto;padding:8px 10px;min-height:44px}
 .partbtns{display:flex;gap:8px}
 .pbtn{flex:1;text-align:center;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--card2);font-weight:700;font-size:14px;color:var(--muted);cursor:pointer}
