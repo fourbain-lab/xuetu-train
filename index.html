@@ -38,6 +38,7 @@ textarea{height:auto;padding:8px 10px;min-height:44px}
 .sl{color:var(--dim);font-size:11px;flex:none}
 .del{background:transparent;border:none;color:var(--red);font-size:15px;cursor:pointer;padding:0 4px;flex:none}
 .addset,.addex{background:#1d2537;border:1px solid var(--line);color:var(--acc);border-radius:8px;padding:9px 12px;font-weight:700;font-size:13px;cursor:pointer;width:100%;margin-top:8px}
+.imgtoggle{background:transparent;border:1px dashed var(--line);color:var(--acc);border-radius:8px;padding:8px;font-size:12.5px;font-weight:700;cursor:pointer;width:100%;margin-top:8px}
 .addex{color:var(--ok);margin-top:12px}
 .save{background:var(--acc);color:#fff;border:none;border-radius:10px;padding:14px;font-weight:700;font-size:15px;cursor:pointer;width:100%;margin-top:6px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ok);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;z-index:99}
@@ -95,6 +96,8 @@ const KEY = "xuetu_train_log_v1";
 let log = JSON.parse(localStorage.getItem(KEY)||"null") || HISTORY;
 let curPart = "胸";
 let exSeq = 0;
+let LIBMAP = {};
+function buildLib(p){LIBMAP={};(PLAN[p]||[]).forEach(a=>LIBMAP[a.n]=a);}
 function $(id){return document.getElementById(id)}
 function persist(){localStorage.setItem(KEY,JSON.stringify(log))}
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1600)}
@@ -108,7 +111,7 @@ function renderParts(){
   $("parts").innerHTML=Object.keys(PLAN).map(p=>`<div class="pbtn ${p===curPart?'on':''}" onclick="pickPart('${p}')">${p}</div>`).join("");
 }
 function pickPart(p){
-  curPart=p;renderParts();$("exlist").innerHTML="";
+  curPart=p;renderParts();buildLib(p);$("exlist").innerHTML="";
   const arr=PLAN[p]||[];arr.forEach(a=>addEx(a));
   $("tip").textContent=`✅ 已带出「${p}」推荐计划 ${arr.length} 个动作 · 点动作名展开动图+肌肉图`;
 }
@@ -118,26 +121,29 @@ function setRow(n,w,r,rir){return `<div class="setrow"><span class="idx">R${n}</
   <span class="sl">RIR</span><input type="number" inputmode="numeric" placeholder="2" value="${rir==null?'':rir}" data-t="rir" style="flex:.8">
   <button class="del" onclick="this.parentNode.remove()">✕</button></div>`;}
 function addEx(a){
-  const idx=exSeq++;const div=document.createElement("div");div.className="ex";
-  const sets=(a&&a.sets&&a.sets.length)?a.sets:[[null,null,null]];
-  const k=a?a.k:"";const nm=a?a.n:"";
-  const imgs=k?`<div class="ex-imgs"><div class="imgbox"><img loading="lazy" src="assets/videos/${k}.gif" alt="${nm}"><div class="il">动图示范</div></div><div class="imgbox"><img loading="lazy" src="assets/muscle/${k}.png" alt="${nm}"><div class="il">重点肌肉</div></div></div>`:"";
-  div.innerHTML=`<div class="ex-h" onclick="this.parentElement.querySelector('.ex-imgs')&&this.parentElement.querySelector('.ex-imgs').classList.toggle('show')">
-      <div><div class="nm">${nm||'（选择动作）'}</div><div class="en">${a&&a.en?a.en:''}${k?' · 点我看动图':''}</div></div><span class="arrow">▾</span></div>
-    ${imgs}
+  const idx=exSeq++;const div=document.createElement("div");div.className="ex";div.id="ex"+idx;
+  const names=Object.keys(LIBMAP);
+  const cur=(a&&a.n&&LIBMAP[a.n])?a.n:names[0];
+  const sets=(a&&a.sets&&a.sets.length)?a.sets:(LIBMAP[cur]?LIBMAP[cur].sets:[[null,null,null]]);
+  div.innerHTML=`<div class="ex-h"><select id="sel${idx}" onchange="onSel(${idx})" style="flex:1;height:38px">${names.map(n=>`<option ${n===cur?'selected':''}>${n}</option>`).join("")}</select><button class="del" onclick="this.closest('.ex').remove()">✕</button></div>
+    <button class="imgtoggle" onclick="$('im${idx}').classList.toggle('show')">📷 看动图 / 肌肉图</button>
+    <div class="ex-imgs" id="im${idx}"></div>
     <div id="sets${idx}">${sets.map((s,i)=>setRow(i+1,s[0],s[1],s[2])).join("")}</div>
     <button class="addset" onclick="addSet(${idx})">＋ 加一组</button>`;
   $("exlist").appendChild(div);
+  renderImg(idx,cur);
 }
-function addBlank(){addEx({n:"",en:"",k:"",sets:[[null,null,null]]})}
+function onSel(idx){renderImg(idx,$("sel"+idx).value);}
+function renderImg(idx,name){const a=LIBMAP[name];$("im"+idx).innerHTML=a?`<div class="imgbox"><img loading="lazy" src="assets/videos/${a.k}.gif"><div class="il">动图示范</div></div><div class="imgbox"><img loading="lazy" src="assets/muscle/${a.k}.png"><div class="il">重点肌肉</div></div>`:"";}
+function addBlank(){const names=Object.keys(LIBMAP);addEx({n:names[0]})}
 function addSet(idx){const c=$("sets"+idx);const n=c.querySelectorAll(".setrow").length;c.insertAdjacentHTML("beforeend",setRow(n+1,null,null,null));}
 function collect(){const exs=[];
   document.querySelectorAll("#exlist .ex").forEach(ex=>{
-    const name=ex.querySelector(".nm").textContent.trim();const sets=[];
+    const name=ex.querySelector("select").value;const sets=[];
     ex.querySelectorAll(".setrow").forEach(r=>{
       const w=r.querySelector('[data-t="w"]').value,rr=r.querySelector('[data-t="r"]').value,rir=r.querySelector('[data-t="rir"]').value;
       if(w||rr)sets.push({w:+w||0,r:+rr||0,rir:+rir||0});});
-    if(name&&name!=="（选择动作）"&&sets.length)exs.push({name,sets});});
+    if(name&&sets.length)exs.push({name,sets});});
   return exs;}
 function saveDay(){const d=$("date").value;if(!d){toast("先选日期");return}
   const exs=collect();if(!exs.length){toast("至少填一个动作");return}
