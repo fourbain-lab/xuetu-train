@@ -91,6 +91,14 @@ textarea{height:auto;padding:8px 10px;min-height:44px}
   <button class="save" onclick="saveDay()">💾 保存今天打卡</button>
   <div style="margin-top:22px"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700;margin-bottom:10px">📜 训练记录（点开看每个动作明细）</div><div id="recent"></div></div>
   <div class="tools"><button onclick="exportData()">⬇️ 导出备份</button><button onclick="document.getElementById('imp').click()">⬆️ 导入恢复</button></div>
+  <div class="card" style="margin-top:12px">
+    <div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">☁️ 云端同步（换设备不丢）</div>
+    <div id="cloudst" style="font-size:12.5px;color:var(--muted);margin-bottom:8px">未开启 · 设置 token 后保存会自动同步到 GitHub</div>
+    <div class="tools" style="margin-top:0">
+      <button onclick="setToken()">🔑 设置 GitHub Token</button>
+      <button onclick="cloudPush(true)">☁️ 立即同步</button>
+    </div>
+  </div>
   <input type="file" id="imp" accept=".json" style="display:none" onchange="importData(this)">
 </div>
 
@@ -156,7 +164,7 @@ function collect(){const exs=[];
   return exs;}
 function saveDay(){const d=$("date").value;if(!d){toast("先选日期");return}
   const exs=collect();if(!exs.length){toast("至少填一个动作");return}
-  log[d]={part:curPart,exs,note:$("note").value.trim()};persist();toast("✅ 已保存 "+d);renderRecent();}
+  log[d]={part:curPart,exs,note:$("note").value.trim()};persist();toast("✅ 已保存 "+d);renderRecent();cloudPush();}
 function renderRecent(){const ds=Object.keys(log).sort().reverse();
   if(!ds.length){$("recent").innerHTML='<div class="hint">还没有打卡记录</div>';return}
   $("recent").innerHTML=ds.map(d=>{const r=log[d];const exs=r.exs||[];const vol=exs.reduce((a,e)=>a+e.sets.reduce((b,s)=>b+(s.w||0)*(s.r||0),0),0);
@@ -183,4 +191,14 @@ function exportData(){const b=new Blob([JSON.stringify(log,null,2)],{type:"appli
 function importData(inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=e=>{try{const d=JSON.parse(e.target.result);if(confirm("合并导入，同日期覆盖，确定？")){Object.assign(log,d);persist();renderRecent();toast("✅ 导入成功");}}catch(x){toast("格式不对")}};rd.readAsText(f);}
 $("date").value=new Date().toISOString().slice(0,10);
 renderParts();pickPart("胸");renderRecent();
+// ==== 云端同步 ====
+const CLOUD_API="https://api.github.com/repos/fourbain-lab/xuetu-train/contents/data/log.json";
+const CLOUD_RAW="https://raw.githubusercontent.com/fourbain-lab/xuetu-train/main/data/log.json";
+function b64e(s){return btoa(unescape(encodeURIComponent(s)))}
+function cloudStatus(t){if($("cloudst"))$("cloudst").textContent=t}
+function setToken(){const t=prompt("粘贴 GitHub Token（repo 权限，只存你本地浏览器）");if(t){localStorage.setItem("xuetu_gh_token",t.trim());cloudStatus("✅ 已设置 token，点「立即同步」");}}
+async function cloudPull(){try{const r=await fetch(CLOUD_RAW+"?t="+Date.now());if(!r.ok)return;const d=await r.json();if(d&&Object.keys(d).length){log=Object.assign({},HISTORY,log,d);persist();renderRecent();cloudStatus("☁️ 已从云端同步");}}catch(e){}}
+async function cloudPush(manual){const t=localStorage.getItem("xuetu_gh_token");if(!t){if(manual)alert("先点「设置 GitHub Token」");return}try{let sha=null;const g=await fetch(CLOUD_API,{headers:{Authorization:"token "+t}});if(g.ok){const j=await g.json();sha=j.sha;}const body={message:"sync "+new Date().toISOString(),content:b64e(JSON.stringify(log))};if(sha)body.sha=sha;const r=await fetch(CLOUD_API,{method:"PUT",headers:{Authorization:"token "+t,"Content-Type":"application/json"},body:JSON.stringify(body)});if(r.ok){cloudStatus("☁️ 已同步到云端 "+new Date().toLocaleTimeString());}else{cloudStatus("⚠️ 同步失败 "+r.status)}}catch(e){cloudStatus("⚠️ 同步出错")}}
+if(localStorage.getItem("xuetu_gh_token"))cloudStatus("✅ 云同步已开启");
+cloudPull();
 </script></body></html>
