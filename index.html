@@ -28,6 +28,7 @@ textarea{height:auto;padding:8px 10px;min-height:44px}
 .ex-h{display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
 .ex-h .nm{font-weight:700;font-size:14px}
 .ex-h .en{color:var(--dim);font-size:11px;margin-top:2px}
+.exq{width:100%;height:34px;margin:6px 0 0;font-size:12px}
 .ex-h .arrow{color:var(--acc);font-size:14px}
 .ex-imgs{display:none;gap:8px;margin:10px 0}
 .ex-imgs.show{display:flex}
@@ -96,7 +97,11 @@ textarea{height:auto;padding:8px 10px;min-height:44px}
 .hint{color:var(--dim);font-size:12px;text-align:center;padding:20px}
 .tools{display:flex;gap:8px;margin-top:12px}
 .tools button{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:11px;font-size:14px;font-weight:700;cursor:pointer}
-</style></head><body>
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0C0E11">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M21 21l-1-1M3 3l1 1M18 22l4-4M2 6l4-4M3 10l7-7M14 21l7-7"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
@@ -177,7 +182,7 @@ let LIBMAP = {};
 const ALL = [{"n": "坐姿器械推胸", "k": "chest_press", "g": ["胸大肌整体"]}, {"n": "坐姿推胸·胸部推举机", "k": "chest_press_fw", "g": ["胸大肌整体"]}, {"n": "哑铃平板卧推", "k": "db_bench", "g": ["胸大肌整体"]}, {"n": "上斜器械推胸", "k": "incline_press", "g": ["上胸"]}, {"n": "上斜哑铃卧推", "k": "db_incline", "g": ["上胸"]}, {"n": "坐姿下斜推胸", "k": "decline_press", "g": ["下胸"]}, {"n": "坐姿下斜夹胸", "k": "decline_fly", "g": ["下胸"]}, {"n": "下斜哑铃卧推", "k": "db_decline", "g": ["下胸"]}, {"n": "双杠臂屈伸（自重）", "k": "chest_dip", "g": ["下胸"]}, {"n": "蝴蝶机夹胸·中缝", "k": "pec_deck", "g": ["中缝"]}, {"n": "绳索夹胸", "k": "cable_fly", "g": ["中缝"]}, {"n": "哑铃飞鸟", "k": "db_fly", "g": ["中缝"]}, {"n": "宽距直把高位下拉", "k": "lat_pulldown", "g": ["背阔肌（宽度）"]}, {"n": "分动高拉背肌机", "k": "hammer_high_row", "g": ["背阔肌（宽度）"]}, {"n": "宽距高拉背肌机", "k": "fw_high_row", "g": ["背阔肌（宽度）"]}, {"n": "引体上升训练器（自重）", "k": "pullup", "g": ["背阔肌（宽度）"]}, {"n": "坐式划船机（练厚）", "k": "seated_row", "g": ["背阔肌（宽度）"]}, {"n": "胸部支撑划船（练厚）", "k": "chest_supported_row", "g": ["背阔肌（宽度）"]}, {"n": "海豹划船训练器（练厚）", "k": "seal_row", "g": ["背阔肌（宽度）"]}, {"n": "V把窄距下拉", "k": "vbar_pulldown", "g": ["背阔肌下沿"]}, {"n": "双臂式垂直下拉训练器（双臂）", "k": "double_pulldown", "g": ["背阔肌下沿"]}, {"n": "单臂高位下拉", "k": "single_pulldown", "g": ["单侧背阔肌"]}, {"n": "直臂下压（绳索或直杆）", "k": "straight_arm", "g": ["背阔肌孤立"]}, {"n": "哑铃仰卧上拉", "k": "db_pullover", "g": ["背阔肌孤立"]}, {"n": "坐姿器械推举", "k": "shoulder_press", "g": ["推举"]}, {"n": "坐姿推肩·推肩机", "k": "shoulder_press_fw", "g": ["推举"]}, {"n": "哑铃肩推", "k": "db_shoulder_press", "g": ["推举"]}, {"n": "哑铃侧平举", "k": "lateral_raise", "g": ["中束"]}, {"n": "站姿器械侧平举", "k": "lever_lateral", "g": ["中束"]}, {"n": "绳索侧平举", "k": "cable_lateral", "g": ["中束"]}, {"n": "反向蝴蝶机", "k": "reverse_pec", "g": ["后束"]}, {"n": "哑铃反向飞鸟", "k": "db_reverse_fly", "g": ["后束"]}, {"n": "哑铃前平举", "k": "front_raise", "g": ["前束孤立"]}, {"n": "绳索面拉", "k": "face_pull_c", "g": ["肩袖收尾", "后束"]}, {"n": "坐姿腿屈伸", "k": "leg_ext", "g": ["股四头"]}, {"n": "哈克深蹲", "k": "hack_squat", "g": ["股四头", "臀和腿"]}, {"n": "腿部推举", "k": "leg_press", "g": ["股四头"]}, {"n": "卧姿腿弯举", "k": "leg_curl", "g": ["腘绳肌"]}, {"n": "钟摆深蹲（偏高脚位）", "k": "pendulum", "g": ["臀和腿"]}, {"n": "臀推", "k": "hip_thrust", "g": ["臀"]}, {"n": "坐姿髋外展", "k": "abduction", "g": ["臀中肌"]}, {"n": "坐姿腿内收", "k": "adduction", "g": ["内收肌"]}, {"n": "杠铃平板卧推", "k": "bar_bench", "g": ["胸大肌整体"]}, {"n": "上斜杠铃卧推", "k": "bar_incline", "g": ["上胸"]}, {"n": "下斜杠铃卧推", "k": "bar_decline", "g": ["下胸"]}, {"n": "低位绳索夹胸", "k": "cable_low_fly", "g": ["上胸"]}, {"n": "上斜绳索夹胸", "k": "cable_incline_fly", "g": ["上胸"]}, {"n": "反握高位下拉", "k": "rev_pulldown", "g": ["背阔肌下沿"]}, {"n": "壶铃高脚杯深蹲", "k": "kb_goblet", "g": ["股四头", "臀和腿"]}, {"n": "哑铃高脚杯深蹲", "k": "db_goblet", "g": ["股四头", "臀和腿"]}, {"n": "杠铃深蹲（半框深蹲架）", "k": "bar_squat", "g": ["股四头", "臀和腿"]}, {"n": "保加利亚分腿蹲", "k": "split_squat", "g": ["股四头", "臀和腿"]}, {"n": "杠铃罗马尼亚硬拉", "k": "bar_rdl", "g": ["腘绳肌", "臀"]}, {"n": "哑铃罗马尼亚硬拉", "k": "db_rdl", "g": ["腘绳肌", "臀"]}, {"n": "杠铃臀桥", "k": "bar_glute_bridge", "g": ["臀"]}, {"n": "哑铃阿诺德推举", "k": "arnold", "g": ["推举"]}, {"n": "杠铃前平举", "k": "bar_front_raise", "g": ["前束孤立"]}, {"n": "坐姿二头肌训练器", "k": "lever_curl", "g": ["肱二头"]}, {"n": "牧师凳杠铃弯举", "k": "preacher_curl", "g": ["肱二头"]}, {"n": "哑铃锤式弯举", "k": "db_hammer", "g": ["肱二头"]}, {"n": "绳索弯举", "k": "cable_curl", "g": ["肱二头"]}, {"n": "杠铃弯举", "k": "bar_curl", "g": ["肱二头"]}, {"n": "绳索下压", "k": "rope_pushdown", "g": ["肱三头"]}, {"n": "直杆下压", "k": "bar_pushdown", "g": ["肱三头"]}, {"n": "哑铃颈后臂屈伸", "k": "db_overhead_ext", "g": ["肱三头"]}, {"n": "俯身哑铃臂屈伸", "k": "db_kickback", "g": ["肱三头"]}, {"n": "杠铃腕弯举", "k": "wrist_curl", "g": ["前臂"]}, {"n": "山羊挺身（罗马椅）", "k": "back_ext", "g": ["核心（可选）"]}, {"n": "悬挂举腿（双杠提腿架）", "k": "hanging_leg_raise", "g": ["核心（可选）"]}, {"n": "站姿绳索卷腹", "k": "cable_crunch", "g": ["核心（可选）"]}, {"n": "弹力带仰卧起坐", "k": "band_situp", "g": ["核心（可选）"]}, {"n": "爬坡（跑步机）", "k": "cardio_incline", "g": ["有氧"]}, {"n": "跑步（跑步机）", "k": "cardio_run", "g": ["有氧"]}, {"n": "爬楼机", "k": "cardio_stepmill", "g": ["有氧"]}, {"n": "椭圆机", "k": "cardio_elliptical", "g": ["有氧"]}, {"n": "弹力带反向飞鸟（肩袖激活）", "k": "warm_band_revfly", "g": ["热身·胸", "热身·背", "热身·肩"]}, {"n": "弹力带推胸", "k": "warm_band_press", "g": ["热身·胸"]}, {"n": "弹力带高位下拉", "k": "warm_band_pulldown", "g": ["热身·背"]}, {"n": "弹力带侧平举", "k": "warm_band_lat", "g": ["热身·肩"]}, {"n": "弹力带肩推", "k": "warm_band_shpress", "g": ["热身·肩"]}, {"n": "坐姿腿屈伸（热身轻重量）", "k": "warm_leg_ext", "g": ["热身·腿"]}, {"n": "弹力带深蹲", "k": "warm_band_squat", "g": ["热身·腿"]}, {"n": "弹力带臀后摆", "k": "warm_band_kick", "g": ["热身·腿"]}, {"n": "弹力带弯举", "k": "warm_band_curl", "g": ["热身·手臂"]}, {"n": "弹力带三头伸展", "k": "warm_band_tri", "g": ["热身·手臂"]}, {"n": "背后扣手胸拉伸", "k": "st_chest", "g": ["拉伸·胸", "拉伸·手臂"]}, {"n": "门框胸肩拉伸", "k": "st_chest_wall", "g": ["拉伸·胸"]}, {"n": "站姿体侧拉伸", "k": "st_side", "g": ["拉伸·背"]}, {"n": "上背拉伸", "k": "st_upperback", "g": ["拉伸·背", "拉伸·肩"]}, {"n": "后束拉伸", "k": "st_reardelt", "g": ["拉伸·肩"]}, {"n": "过头三头拉伸", "k": "st_triceps", "g": ["拉伸·肩", "拉伸·手臂"]}, {"n": "手腕拉伸", "k": "st_wrist", "g": ["拉伸·手臂"]}, {"n": "站立股四头拉伸", "k": "st_quad", "g": ["拉伸·腿"]}, {"n": "站立腘绳拉伸", "k": "st_ham", "g": ["拉伸·腿"]}, {"n": "站立小腿拉伸", "k": "st_calf", "g": ["拉伸·腿"]}, {"n": "站姿臀部拉伸", "k": "st_glute", "g": ["拉伸·腿"]}, {"n": "内收肌拉伸", "k": "st_adductor", "g": ["拉伸·腿"]}];
 function buildLib(p){LIBMAP={};ALL.forEach(a=>LIBMAP[a.n]=a);}
 function $(id){return document.getElementById(id)}
-function persist(){localStorage.setItem(KEY,JSON.stringify(log))}
+function persist(){_cnt=null;localStorage.setItem(KEY,JSON.stringify(log))}
 function ic(n){return '<svg class="ic"><use href="#i-'+n+'"/></svg>'}
 function toast(t){const e=$("toast");e.innerHTML=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1600)}
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
@@ -212,15 +217,23 @@ function setRow(n,w,r,rir,lab){lab=lab||["重量","kg×","次数",true,"R"];
   <span class="sl">${lab[1]||""}</span>${lab[2]!=null?`<input type="number" inputmode="numeric" placeholder="${lab[2]}" value="${r==null?'':r}" data-t="r" style="flex:1">`:""}
   ${lab[3]?`<span class="sl">RIR</span><input type="number" inputmode="numeric" placeholder="2" value="${rir==null?'':rir}" data-t="rir" style="flex:.8">`:""}
   <button class="del" onclick="this.parentNode.remove()"><svg class="ic"><use href="#i-x"/></svg></button></div>`;}
+let _cnt=null;
+function exCount(){if(_cnt)return _cnt;const c={};Object.values(log).forEach(r=>((r.exs)||[]).forEach(e=>{c[e.name]=(c[e.name]||0)+1}));_cnt=c;return c}
+function filterSel(idx,q){const ex=$("ex"+idx),sel=$("sel"+idx),cur=sel.value,g=ex.dataset.g||"";
+  let names=ALL.filter(x=>x.g.includes(g)).map(x=>x.n);
+  if(q){const k=q.trim().toLowerCase();names=names.filter(n=>n.toLowerCase().includes(k))}
+  if(cur!==SKIP&&!names.includes(cur))names.unshift(cur);
+  sel.innerHTML=names.map(n=>`<option ${n===cur?"selected":""}>${n}</option>`).join("")+`<option ${cur===SKIP?"selected":""}>${SKIP}</option>`}
 function addEx(a){
   const idx=exSeq++;const div=document.createElement("div");div.className="ex";div.id="ex"+idx;
   const g=(a&&a.g)?String(a.g):"";
-  const names=ALL.filter(x=>x.g.includes(g)).map(x=>x.n);
+  const cnt=exCount();const names=ALL.filter(x=>x.g.includes(g)).map(x=>x.n).sort((a,b)=>(cnt[b]||0)-(cnt[a]||0));
   const cur=(a&&a.n&&(a.n===SKIP||names.includes(a.n)))?a.n:(names[0]||SKIP);
   const lab=labOf(g);div.dataset.lab=JSON.stringify(lab);div.dataset.g=g;
   const rs=(a&&a.restore)?{sets:a.sets,note:""}:recSets(a);const sets=(rs.sets&&rs.sets.length)?rs.sets:[[null,null,null]];
   div.innerHTML=`<div style="font-size:12px;color:var(--muted);margin:2px 0 6px">${ic("target")} ${g}${rs.note?` <span style="color:var(--acc)">· ${rs.note}</span>`:""}</div><div class="ex-h"><select id="sel${idx}" onchange="onSel(${idx})" style="flex:1;height:38px">${names.map(n=>`<option ${n===cur?'selected':''}>${n}</option>`).join("")}<option ${cur===SKIP?'selected':''}>${SKIP}</option></select><button class="del" onclick="this.closest('.ex').remove()"><svg class="ic"><use href="#i-x"/></svg></button></div>
     <button class="imgtoggle" onclick="$('im${idx}').classList.toggle('show')"><svg class="ic"><use href="#i-image"/></svg> 看动图 / 肌肉图</button>
+    <input class="exq" id="q${idx}" placeholder="搜索动作（输入可筛选上面的下拉）" oninput="filterSel(${idx},this.value)">
     <div class="ex-imgs" id="im${idx}"></div>
     <div id="sets${idx}">${sets.map((s,i)=>setRow(i+1,s[0],s[1],s[2],lab)).join("")}</div>
     <button class="addset" onclick="addSet(${idx})"><svg class="ic"><use href="#i-plus"/></svg> 加一组</button>`;
@@ -411,4 +424,5 @@ cloudPull();
   f.addEventListener("pointerup",()=>{if(!drag)return;drag=false;if(moved)try{localStorage.setItem("xuetu_fab",JSON.stringify({x:parseFloat(f.style.left),y:parseFloat(f.style.top)}))}catch(_){}});
   f.addEventListener("click",e=>{if(moved){moved=false;e.preventDefault();e.stopImmediatePropagation();return}toggleRT()},true);
 })();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
 </script></body></html>
