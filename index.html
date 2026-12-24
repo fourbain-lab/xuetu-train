@@ -49,7 +49,7 @@ textarea{height:auto;padding:8px 10px;min-height:44px}
 .cal .c.on{color:#fff}
 .ic{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px;flex:none}
 .ic-h1{width:20px;height:20px;vertical-align:-3px}
-.fab{position:fixed;right:16px;bottom:16px;width:54px;height:54px;border-radius:50%;background:var(--acc);color:#fff;border:none;display:flex;align-items:center;justify-content:center;z-index:60;box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:pointer}
+.fab{position:fixed;right:16px;bottom:16px;width:54px;height:54px;border-radius:50%;background:var(--acc);color:#fff;border:none;display:flex;align-items:center;justify-content:center;z-index:999;box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:pointer;touch-action:none;user-select:none}
 .fab .ic{width:22px;height:22px}
 .fab .fb{position:absolute;top:-6px;right:-6px;background:var(--card);color:var(--fg);font-size:11px;font-weight:700;padding:2px 6px;border-radius:9px;min-width:28px;text-align:center;border:1px solid var(--line)}
 .rtpanel{position:fixed;right:16px;bottom:80px;width:250px;background:var(--card);border-radius:14px;padding:14px;z-index:60;display:none;box-shadow:0 12px 34px rgba(0,0,0,.55)}
@@ -78,6 +78,10 @@ textarea{height:auto;padding:8px 10px;min-height:44px}
 .mini .track{flex:1;height:8px;background:var(--card2);border-radius:5px;overflow:hidden}
 .mini .fill{height:100%;background:linear-gradient(90deg,var(--acc),var(--ok));border-radius:5px}
 .mini .ct{color:var(--dim);font-size:12px;width:48px;text-align:right;flex:none}
+.prrow{display:flex;align-items:baseline;gap:10px;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px}
+.prrow:last-child{border-bottom:none}
+.prrow .n{flex:1;color:var(--fg);line-height:1.35}
+.prrow .v{color:var(--acc);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .months{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px}
 .mbtn{padding:7px 14px;border:1px solid var(--line);border-radius:9px;background:var(--card2);color:var(--muted);font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
 .mbtn.on{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -144,7 +148,7 @@ textarea{height:auto;padding:8px 10px;min-height:44px}
 <div class="pane" id="p-review"><div class="months" id="months"></div><div id="reviewBody"><div class="hint">选月份查看回顾</div></div></div>
 <div class="pane" id="p-prog"><div class="card"><label class="lab">选动作</label><select id="progSel" onchange="renderProgress()" style="width:100%;height:40px"></select></div><div id="progBody"></div></div>
 </div>
-<button class="fab" id="fab" onclick="toggleRT()"><svg class="ic"><use href="#i-timer"/></svg><span class="fb" id="fabT" style="display:none"></span></button>
+<button class="fab" id="fab"><svg class="ic"><use href="#i-timer"/></svg><span class="fb" id="fabT" style="display:none"></span></button>
 <div class="rtpanel" id="rtpanel">
   <div class="rth"><span>组间休息</span><button class="rtx" onclick="toggleRT()"><svg class="ic"><use href="#i-x"/></svg></button></div>
   <div id="rtDisp" style="font-size:26px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;padding:2px 0 8px">1:00</div>
@@ -188,7 +192,7 @@ function kindOf(name){const a=LIBMAP[name];if(!a)return "s";const g=a.g.join("|"
 function isStrength(n){return kindOf(n)==="s"}
 function fmtSets(e){const k=kindOf(e.name),ss=e.sets||[];
   if(k==="cardio")return ss.map(s=>`${s.r||0}分钟${s.w?"（档位"+s.w+"）":""}`).join("　");
-  if(k==="stretch")return ss.map(s=>`${s.w||0}秒`).join("　");
+  if(k==="stretch")return ss.map(s=>`${s.w||s.r||0}秒`).join("　");
   return ss.map((s,i)=>`R${i+1} ${s.w||0}×${s.r||0}${k==="s"&&s.rir!=null?" · RIR"+s.rir:""}`).join("　")}
 function labOf(g){g=String(g);if(g.includes("有氧"))return ["坡度/速度"," · ","分钟",false,"有氧"];
   if(g.includes("拉伸"))return ["秒",null,null,false,"拉伸"];
@@ -196,7 +200,7 @@ function labOf(g){g=String(g);if(g.includes("有氧"))return ["坡度/速度"," 
 function setRow(n,w,r,rir,lab){lab=lab||["重量","kg×","次数",true,"R"];
   return `<div class="setrow"><span class="idx">${lab[4]}${n}</span>
   <input type="number" inputmode="decimal" placeholder="${lab[0]}" value="${w==null?'':w}" data-t="w" style="flex:1.2">
-  <span class="sl">${lab[1]}</span>${lab[2]!=null?`<input type="number" inputmode="numeric" placeholder="${lab[2]}" value="${r==null?'':r}" data-t="r" style="flex:1">`:""}
+  <span class="sl">${lab[1]||""}</span>${lab[2]!=null?`<input type="number" inputmode="numeric" placeholder="${lab[2]}" value="${r==null?'':r}" data-t="r" style="flex:1">`:""}
   ${lab[3]?`<span class="sl">RIR</span><input type="number" inputmode="numeric" placeholder="2" value="${rir==null?'':rir}" data-t="rir" style="flex:.8">`:""}
   <button class="del" onclick="this.parentNode.remove()"><svg class="ic"><use href="#i-x"/></svg></button></div>`;}
 function addEx(a){
@@ -334,7 +338,7 @@ function showMonth(m){$("months").dataset.cur=m;
     let v=0;(r.exs||[]).forEach(e=>{ts+=e.sets.length;if(isStrength(e.name))e.sets.forEach(s=>{tv+=s.w*s.r;v+=(s.w||0)*(s.r||0);const k=e.name;if(!eb[k]||s.w>eb[k].w)eb[k]={w:s.w,r:s.r};});});volByDay[d]=v;});
   const gapOf=a=>{if(!a||a.length<2)return null;let g=0;for(let i=1;i<a.length;i++)g+=(new Date(a[i])-new Date(a[i-1]))/86400000;return (g/(a.length-1)).toFixed(1)};
   const pb=Object.entries(pc).map(([p,c])=>{const g=gapOf(pdays[p]);return `<div class="mini"><span class="nm">${p}</span><div class="track"><div class="fill" style="width:${Math.round(c/days.length*100)}%"></div></div><span class="ct">${c}次${g?" · 隔"+g+"天":""}</span></div>`}).join("");
-  const br=Object.entries(eb).sort((a,b)=>b[1].w-a[1].w).slice(0,14).map(([n,b])=>`<div class="mini"><span class="nm">${n}</span><span style="flex:1;color:var(--muted);font-size:12px">最好 ${b.w}kg×${b.r}</span></div>`).join("");
+  const br=Object.entries(eb).sort((a,b)=>b[1].w-a[1].w).slice(0,14).map(([n,b])=>`<div class="prrow"><span class="n">${n}</span><span class="v">${b.w}kg×${b.r||"-"}</span></div>`).join("");
   const mx=Math.max(1,...Object.values(volByDay));
   const [yy,mm]=m.split("-").map(Number);const off=(new Date(yy,mm-1,1).getDay()+6)%7;const dim=new Date(yy,mm,0).getDate();
   let cal="一二三四五六日".split("").map(x=>`<div class="c h">${x}</div>`).join("");
@@ -361,4 +365,15 @@ async function cloudPull(){try{const r=await fetch(CLOUD_RAW+"?t="+Date.now());i
 async function cloudPush(manual){const t=localStorage.getItem("xuetu_gh_token");if(!t){if(manual)alert("先点「设置 GitHub Token」");return}try{let sha=null;const g=await fetch(CLOUD_API,{headers:{Authorization:"token "+t}});if(g.ok){const j=await g.json();sha=j.sha;}const body={message:"sync "+new Date().toISOString(),content:b64e(JSON.stringify(log))};if(sha)body.sha=sha;const r=await fetch(CLOUD_API,{method:"PUT",headers:{Authorization:"token "+t,"Content-Type":"application/json"},body:JSON.stringify(body)});if(r.ok){cloudStatus("已同步到云端 "+new Date().toLocaleTimeString());}else{cloudStatus("同步失败 "+r.status)}}catch(e){cloudStatus("同步出错")}}
 if(localStorage.getItem("xuetu_gh_token"))cloudStatus("云同步已开启");
 cloudPull();
+</script>
+<script>
+(function(){const f=document.getElementById("fab");if(!f)return;let sx=0,sy=0,ox=0,oy=0,drag=false,moved=false;
+  function setPos(x,y){f.style.left=x+"px";f.style.top=y+"px";f.style.right="auto";f.style.bottom="auto"}
+  try{const p=JSON.parse(localStorage.getItem("xuetu_fab")||"null");if(p&&typeof p.x==="number")setPos(p.x,p.y)}catch(e){}
+  f.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;const r=f.getBoundingClientRect();ox=r.left;oy=r.top;drag=true;moved=false;try{f.setPointerCapture(e.pointerId)}catch(_){}});
+  f.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.abs(dx)+Math.abs(dy)<7)return;moved=true;
+    setPos(Math.max(4,Math.min(window.innerWidth-58,ox+dx)),Math.max(4,Math.min(window.innerHeight-58,oy+dy)));e.preventDefault()});
+  f.addEventListener("pointerup",()=>{if(!drag)return;drag=false;if(moved)try{localStorage.setItem("xuetu_fab",JSON.stringify({x:parseFloat(f.style.left),y:parseFloat(f.style.top)}))}catch(_){}});
+  f.addEventListener("click",e=>{if(moved){moved=false;e.preventDefault();e.stopImmediatePropagation();return}toggleRT()},true);
+})();
 </script></body></html>
