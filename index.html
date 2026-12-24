@@ -28,6 +28,15 @@ textarea{height:auto;padding:8px 10px;min-height:44px}
 .ex-h{display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
 .ex-h .nm{font-weight:700;font-size:14px}
 .ex-h .en{color:var(--dim);font-size:11px;margin-top:2px}
+button.idx{background:none;border:none;padding:0;font:inherit;cursor:pointer}
+.setrow.done{opacity:.45}
+.setrow.done .idx{color:var(--ok)}
+.feel{display:flex;flex-direction:column;gap:8px}
+.fg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim)}
+.fg>span{width:32px;flex:none}
+.fb{background:var(--card2);border:none;color:var(--muted);font-size:12px;padding:6px 10px;border-radius:8px;cursor:pointer}
+.fb.on{background:var(--acc);color:#fff}
+.rtauto{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:8px}
 .sug{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:13px;cursor:pointer}
 .sugd{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none}
 .sug b{font-weight:700;color:var(--fg)}
@@ -114,6 +123,7 @@ textarea{height:auto;padding:8px 10px;min-height:44px}
 <symbol id="i-trend" viewBox="0 0 24 24"><path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol>
 <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol>
 <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 4v16M15 4v16"/></symbol>
 <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
@@ -151,6 +161,12 @@ textarea{height:auto;padding:8px 10px;min-height:44px}
   <div id="exlist"></div>
   <div style="display:flex;gap:8px;align-items:center"><select id="addg" style="flex:1;height:38px"></select><button class="addex" onclick="addBlank()"><svg class="ic"><use href="#i-plus"/></svg> 加一个动作</button></div>
   <div class="card" style="margin-top:12px"><label class="lab">运动健康数据（可选，填了会显示在记录里）</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="number" id="dur" placeholder="时长 min" style="height:38px;text-align:center"><input type="number" id="cal" placeholder="卡路里" style="height:38px;text-align:center"><input type="number" id="hr" placeholder="平均心率" style="height:38px;text-align:center"><input type="number" id="bw" placeholder="体重 kg" style="height:38px;text-align:center"></div></div><div class="card" style="margin-top:12px"><label class="lab">今日备注（有氧/状态等）</label><textarea id="note" placeholder="例：练后爬坡30min / 左肩有点响..."></textarea></div>
+  <div class="card" style="margin-top:12px"><label class="lab">训练体感（可选）</label>
+  <div class="feel">
+    <div class="fg"><span>难度</span><button class="fb" data-f="diff" data-v="1" onclick="pickFeel(this)">轻松</button><button class="fb" data-f="diff" data-v="2" onclick="pickFeel(this)">适中</button><button class="fb" data-f="diff" data-v="3" onclick="pickFeel(this)">吃力</button></div>
+    <div class="fg"><span>精力</span><button class="fb" data-f="energy" data-v="1" onclick="pickFeel(this)">差</button><button class="fb" data-f="energy" data-v="2" onclick="pickFeel(this)">一般</button><button class="fb" data-f="energy" data-v="3" onclick="pickFeel(this)">充沛</button></div>
+    <div class="fg"><span>酸痛</span><button class="fb" data-f="sore" data-v="1" onclick="pickFeel(this)">无</button><button class="fb" data-f="sore" data-v="2" onclick="pickFeel(this)">轻微</button><button class="fb" data-f="sore" data-v="3" onclick="pickFeel(this)">明显</button></div>
+  </div></div>
   <button class="save" onclick="saveDay()"><svg class="ic"><use href="#i-save"/></svg> 保存今天打卡</button>
     <div style="margin-top:22px"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700;margin-bottom:10px"><svg class="ic"><use href="#i-list"/></svg> 训练记录（点开看每个动作明细）</div><div id="recent"></div></div>
   <div class="tools"><button onclick="exportData()"><svg class="ic"><use href="#i-download"/></svg> 导出备份</button><button onclick="document.getElementById('imp').click()"><svg class="ic"><use href="#i-upload"/></svg> 导入恢复</button></div>
@@ -174,6 +190,7 @@ textarea{height:auto;padding:8px 10px;min-height:44px}
   <div id="rtDisp" style="font-size:26px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;padding:2px 0 8px">1:00</div>
   <div class="tools" style="margin-top:0"><button onclick="rtSet(60)">60s</button><button onclick="rtSet(90)">90s</button><button onclick="rtSet(120)">120s</button></div>
   <div class="tools"><button id="rtBtn" onclick="rtToggle()"><svg class="ic"><use href="#i-play"/></svg> 开始</button><button onclick="rtReset()"><svg class="ic"><use href="#i-reset"/></svg> 重置</button></div>
+  <label class="rtauto"><input type="checkbox" id="autorest" onchange="setAutoRest(this.checked)"> 勾完一组自动开始计时</label>
 </div>
 <div class="toast" id="toast"></div>
 <script>
@@ -185,7 +202,7 @@ let log = Object.assign({}, HISTORY, STORED||{});
 let curPart = "胸";
 let exSeq = 0;
 let LIBMAP = {};
-const ALL = [{"n": "坐姿器械推胸", "k": "chest_press", "g": ["胸大肌整体"]}, {"n": "坐姿推胸·胸部推举机", "k": "chest_press_fw", "g": ["胸大肌整体"]}, {"n": "哑铃平板卧推", "k": "db_bench", "g": ["胸大肌整体"]}, {"n": "上斜器械推胸", "k": "incline_press", "g": ["上胸"]}, {"n": "上斜哑铃卧推", "k": "db_incline", "g": ["上胸"]}, {"n": "坐姿下斜推胸", "k": "decline_press", "g": ["下胸"]}, {"n": "坐姿下斜夹胸", "k": "decline_fly", "g": ["下胸"]}, {"n": "下斜哑铃卧推", "k": "db_decline", "g": ["下胸"]}, {"n": "双杠臂屈伸（自重）", "k": "chest_dip", "g": ["下胸"]}, {"n": "蝴蝶机夹胸·中缝", "k": "pec_deck", "g": ["中缝"]}, {"n": "绳索夹胸", "k": "cable_fly", "g": ["中缝"]}, {"n": "哑铃飞鸟", "k": "db_fly", "g": ["中缝"]}, {"n": "宽距直把高位下拉", "k": "lat_pulldown", "g": ["背阔肌（宽度）"]}, {"n": "分动高拉背肌机", "k": "hammer_high_row", "g": ["背阔肌（宽度）"]}, {"n": "宽距高拉背肌机", "k": "fw_high_row", "g": ["背阔肌（宽度）"]}, {"n": "引体上升训练器（自重）", "k": "pullup", "g": ["背阔肌（宽度）"]}, {"n": "坐式划船机（练厚）", "k": "seated_row", "g": ["背阔肌（宽度）"]}, {"n": "胸部支撑划船（练厚）", "k": "chest_supported_row", "g": ["背阔肌（宽度）"]}, {"n": "海豹划船训练器（练厚）", "k": "seal_row", "g": ["背阔肌（宽度）"]}, {"n": "V把窄距下拉", "k": "vbar_pulldown", "g": ["背阔肌下沿"]}, {"n": "双臂式垂直下拉训练器（双臂）", "k": "double_pulldown", "g": ["背阔肌下沿"]}, {"n": "单臂高位下拉", "k": "single_pulldown", "g": ["单侧背阔肌"]}, {"n": "直臂下压（绳索或直杆）", "k": "straight_arm", "g": ["背阔肌孤立"]}, {"n": "哑铃仰卧上拉", "k": "db_pullover", "g": ["背阔肌孤立"]}, {"n": "坐姿器械推举", "k": "shoulder_press", "g": ["推举"]}, {"n": "坐姿推肩·推肩机", "k": "shoulder_press_fw", "g": ["推举"]}, {"n": "哑铃肩推", "k": "db_shoulder_press", "g": ["推举"]}, {"n": "哑铃侧平举", "k": "lateral_raise", "g": ["中束"]}, {"n": "站姿器械侧平举", "k": "lever_lateral", "g": ["中束"]}, {"n": "绳索侧平举", "k": "cable_lateral", "g": ["中束"]}, {"n": "反向蝴蝶机", "k": "reverse_pec", "g": ["后束"]}, {"n": "哑铃反向飞鸟", "k": "db_reverse_fly", "g": ["后束"]}, {"n": "哑铃前平举", "k": "front_raise", "g": ["前束孤立"]}, {"n": "绳索面拉", "k": "face_pull_c", "g": ["肩袖收尾", "后束"]}, {"n": "坐姿腿屈伸", "k": "leg_ext", "g": ["股四头"]}, {"n": "哈克深蹲", "k": "hack_squat", "g": ["股四头", "臀和腿"]}, {"n": "腿部推举", "k": "leg_press", "g": ["股四头"]}, {"n": "卧姿腿弯举", "k": "leg_curl", "g": ["腘绳肌"]}, {"n": "钟摆深蹲（偏高脚位）", "k": "pendulum", "g": ["臀和腿"]}, {"n": "臀推", "k": "hip_thrust", "g": ["臀"]}, {"n": "坐姿髋外展", "k": "abduction", "g": ["臀中肌"]}, {"n": "坐姿腿内收", "k": "adduction", "g": ["内收肌"]}, {"n": "杠铃平板卧推", "k": "bar_bench", "g": ["胸大肌整体"]}, {"n": "上斜杠铃卧推", "k": "bar_incline", "g": ["上胸"]}, {"n": "下斜杠铃卧推", "k": "bar_decline", "g": ["下胸"]}, {"n": "低位绳索夹胸", "k": "cable_low_fly", "g": ["上胸"]}, {"n": "上斜绳索夹胸", "k": "cable_incline_fly", "g": ["上胸"]}, {"n": "反握高位下拉", "k": "rev_pulldown", "g": ["背阔肌下沿"]}, {"n": "壶铃高脚杯深蹲", "k": "kb_goblet", "g": ["股四头", "臀和腿"]}, {"n": "哑铃高脚杯深蹲", "k": "db_goblet", "g": ["股四头", "臀和腿"]}, {"n": "杠铃深蹲（半框深蹲架）", "k": "bar_squat", "g": ["股四头", "臀和腿"]}, {"n": "保加利亚分腿蹲", "k": "split_squat", "g": ["股四头", "臀和腿"]}, {"n": "杠铃罗马尼亚硬拉", "k": "bar_rdl", "g": ["腘绳肌", "臀"]}, {"n": "哑铃罗马尼亚硬拉", "k": "db_rdl", "g": ["腘绳肌", "臀"]}, {"n": "杠铃臀桥", "k": "bar_glute_bridge", "g": ["臀"]}, {"n": "哑铃阿诺德推举", "k": "arnold", "g": ["推举"]}, {"n": "杠铃前平举", "k": "bar_front_raise", "g": ["前束孤立"]}, {"n": "坐姿二头肌训练器", "k": "lever_curl", "g": ["肱二头"]}, {"n": "牧师凳杠铃弯举", "k": "preacher_curl", "g": ["肱二头"]}, {"n": "哑铃锤式弯举", "k": "db_hammer", "g": ["肱二头"]}, {"n": "绳索弯举", "k": "cable_curl", "g": ["肱二头"]}, {"n": "杠铃弯举", "k": "bar_curl", "g": ["肱二头"]}, {"n": "绳索下压", "k": "rope_pushdown", "g": ["肱三头"]}, {"n": "直杆下压", "k": "bar_pushdown", "g": ["肱三头"]}, {"n": "哑铃颈后臂屈伸", "k": "db_overhead_ext", "g": ["肱三头"]}, {"n": "俯身哑铃臂屈伸", "k": "db_kickback", "g": ["肱三头"]}, {"n": "杠铃腕弯举", "k": "wrist_curl", "g": ["前臂"]}, {"n": "山羊挺身（罗马椅）", "k": "back_ext", "g": ["核心（可选）"]}, {"n": "悬挂举腿（双杠提腿架）", "k": "hanging_leg_raise", "g": ["核心（可选）"]}, {"n": "站姿绳索卷腹", "k": "cable_crunch", "g": ["核心（可选）"]}, {"n": "弹力带仰卧起坐", "k": "band_situp", "g": ["核心（可选）"]}, {"n": "爬坡（跑步机）", "k": "cardio_incline", "g": ["有氧"]}, {"n": "跑步（跑步机）", "k": "cardio_run", "g": ["有氧"]}, {"n": "爬楼机", "k": "cardio_stepmill", "g": ["有氧"]}, {"n": "椭圆机", "k": "cardio_elliptical", "g": ["有氧"]}, {"n": "弹力带反向飞鸟（肩袖激活）", "k": "warm_band_revfly", "g": ["热身·胸", "热身·背", "热身·肩"]}, {"n": "弹力带推胸", "k": "warm_band_press", "g": ["热身·胸"]}, {"n": "弹力带高位下拉", "k": "warm_band_pulldown", "g": ["热身·背"]}, {"n": "弹力带侧平举", "k": "warm_band_lat", "g": ["热身·肩"]}, {"n": "弹力带肩推", "k": "warm_band_shpress", "g": ["热身·肩"]}, {"n": "坐姿腿屈伸（热身轻重量）", "k": "warm_leg_ext", "g": ["热身·腿"]}, {"n": "弹力带深蹲", "k": "warm_band_squat", "g": ["热身·腿"]}, {"n": "弹力带臀后摆", "k": "warm_band_kick", "g": ["热身·腿"]}, {"n": "弹力带弯举", "k": "warm_band_curl", "g": ["热身·手臂"]}, {"n": "弹力带三头伸展", "k": "warm_band_tri", "g": ["热身·手臂"]}, {"n": "背后扣手胸拉伸", "k": "st_chest", "g": ["拉伸·胸", "拉伸·手臂"]}, {"n": "门框胸肩拉伸", "k": "st_chest_wall", "g": ["拉伸·胸"]}, {"n": "站姿体侧拉伸", "k": "st_side", "g": ["拉伸·背"]}, {"n": "上背拉伸", "k": "st_upperback", "g": ["拉伸·背", "拉伸·肩"]}, {"n": "后束拉伸", "k": "st_reardelt", "g": ["拉伸·肩"]}, {"n": "过头三头拉伸", "k": "st_triceps", "g": ["拉伸·肩", "拉伸·手臂"]}, {"n": "手腕拉伸", "k": "st_wrist", "g": ["拉伸·手臂"]}, {"n": "站立股四头拉伸", "k": "st_quad", "g": ["拉伸·腿"]}, {"n": "站立腘绳拉伸", "k": "st_ham", "g": ["拉伸·腿"]}, {"n": "站立小腿拉伸", "k": "st_calf", "g": ["拉伸·腿"]}, {"n": "站姿臀部拉伸", "k": "st_glute", "g": ["拉伸·腿"]}, {"n": "内收肌拉伸", "k": "st_adductor", "g": ["拉伸·腿"]}];
+const ALL = [{"n": "坐姿器械推胸", "k": "chest_press", "g": ["胸大肌整体"], "m": ["chest", "triceps", "frontDeltoid"]}, {"n": "坐姿推胸·胸部推举机", "k": "chest_press_fw", "g": ["胸大肌整体"], "m": ["chest", "triceps", "frontDeltoid"]}, {"n": "哑铃平板卧推", "k": "db_bench", "g": ["胸大肌整体"], "m": ["chest", "triceps", "frontDeltoid"]}, {"n": "上斜器械推胸", "k": "incline_press", "g": ["上胸"], "m": ["upperChest", "chest", "frontDeltoid"]}, {"n": "上斜哑铃卧推", "k": "db_incline", "g": ["上胸"], "m": ["upperChest", "chest", "frontDeltoid"]}, {"n": "坐姿下斜推胸", "k": "decline_press", "g": ["下胸"], "m": ["lowerChest", "chest", "triceps"]}, {"n": "坐姿下斜夹胸", "k": "decline_fly", "g": ["下胸"], "m": ["lowerChest", "chest"]}, {"n": "下斜哑铃卧推", "k": "db_decline", "g": ["下胸"], "m": ["lowerChest", "chest", "triceps"]}, {"n": "双杠臂屈伸（自重）", "k": "chest_dip", "g": ["下胸"], "m": ["lowerChest", "triceps", "frontDeltoid"]}, {"n": "蝴蝶机夹胸·中缝", "k": "pec_deck", "g": ["中缝"], "m": ["chest", "lowerChest"]}, {"n": "绳索夹胸", "k": "cable_fly", "g": ["中缝"], "m": ["chest", "frontDeltoid"]}, {"n": "哑铃飞鸟", "k": "db_fly", "g": ["中缝"], "m": ["chest", "frontDeltoid"]}, {"n": "宽距直把高位下拉", "k": "lat_pulldown", "g": ["背阔肌（宽度）"], "m": ["lats", "upperBack", "biceps"]}, {"n": "分动高拉背肌机", "k": "hammer_high_row", "g": ["背阔肌（宽度）"], "m": ["lats", "upperBack", "biceps"]}, {"n": "宽距高拉背肌机", "k": "fw_high_row", "g": ["背阔肌（宽度）"], "m": ["lats", "upperBack", "biceps"]}, {"n": "引体上升训练器（自重）", "k": "pullup", "g": ["背阔肌（宽度）"], "m": ["lats", "upperBack", "biceps"]}, {"n": "坐式划船机（练厚）", "k": "seated_row", "g": ["背阔肌（宽度）"], "m": ["upperBack", "lats", "trapezius"]}, {"n": "胸部支撑划船（练厚）", "k": "chest_supported_row", "g": ["背阔肌（宽度）"], "m": ["upperBack", "lats", "trapezius"]}, {"n": "海豹划船训练器（练厚）", "k": "seal_row", "g": ["背阔肌（宽度）"], "m": ["upperBack", "lats", "trapezius"]}, {"n": "V把窄距下拉", "k": "vbar_pulldown", "g": ["背阔肌下沿"], "m": ["lats", "upperBack", "biceps"]}, {"n": "双臂式垂直下拉训练器（双臂）", "k": "double_pulldown", "g": ["背阔肌下沿"], "m": ["lats", "upperBack", "biceps"]}, {"n": "单臂高位下拉", "k": "single_pulldown", "g": ["单侧背阔肌"], "m": ["lats", "upperBack"]}, {"n": "直臂下压（绳索或直杆）", "k": "straight_arm", "g": ["背阔肌孤立"], "m": ["lats", "upperBack", "triceps"]}, {"n": "哑铃仰卧上拉", "k": "db_pullover", "g": ["背阔肌孤立"], "m": ["lats", "chest"]}, {"n": "坐姿器械推举", "k": "shoulder_press", "g": ["推举"], "m": ["deltoids", "frontDeltoid", "triceps"]}, {"n": "坐姿推肩·推肩机", "k": "shoulder_press_fw", "g": ["推举"], "m": ["deltoids", "frontDeltoid", "triceps"]}, {"n": "哑铃肩推", "k": "db_shoulder_press", "g": ["推举"], "m": ["deltoids", "frontDeltoid", "triceps"]}, {"n": "哑铃侧平举", "k": "lateral_raise", "g": ["中束"], "m": ["deltoids", "trapezius"]}, {"n": "站姿器械侧平举", "k": "lever_lateral", "g": ["中束"], "m": ["deltoids", "trapezius"]}, {"n": "绳索侧平举", "k": "cable_lateral", "g": ["中束"], "m": ["deltoids", "trapezius"]}, {"n": "反向蝴蝶机", "k": "reverse_pec", "g": ["后束"], "m": ["rearDelts", "upperBack", "trapezius"]}, {"n": "哑铃反向飞鸟", "k": "db_reverse_fly", "g": ["后束"], "m": ["rearDelts", "upperBack", "trapezius"]}, {"n": "哑铃前平举", "k": "front_raise", "g": ["前束孤立"], "m": ["frontDeltoid", "deltoids"]}, {"n": "绳索面拉", "k": "face_pull_c", "g": ["肩袖收尾", "后束"], "m": ["deltoids", "upperBack", "trapezius"]}, {"n": "坐姿腿屈伸", "k": "leg_ext", "g": ["股四头"], "m": ["quadriceps"]}, {"n": "哈克深蹲", "k": "hack_squat", "g": ["股四头", "臀和腿"], "m": ["quadriceps", "gluteal"]}, {"n": "腿部推举", "k": "leg_press", "g": ["股四头"], "m": ["quadriceps", "gluteal"]}, {"n": "卧姿腿弯举", "k": "leg_curl", "g": ["腘绳肌"], "m": ["hamstring"]}, {"n": "钟摆深蹲（偏高脚位）", "k": "pendulum", "g": ["臀和腿"], "m": ["quadriceps", "gluteal", "hamstring"]}, {"n": "臀推", "k": "hip_thrust", "g": ["臀"], "m": ["gluteal", "hamstring"]}, {"n": "坐姿髋外展", "k": "abduction", "g": ["臀中肌"], "m": ["abductors", "gluteal"]}, {"n": "坐姿腿内收", "k": "adduction", "g": ["内收肌"], "m": ["adductors"]}, {"n": "杠铃平板卧推", "k": "bar_bench", "g": ["胸大肌整体"], "m": ["chest", "triceps", "frontDeltoid"]}, {"n": "上斜杠铃卧推", "k": "bar_incline", "g": ["上胸"], "m": ["upperChest", "chest", "frontDeltoid"]}, {"n": "下斜杠铃卧推", "k": "bar_decline", "g": ["下胸"], "m": ["lowerChest", "chest", "triceps"]}, {"n": "低位绳索夹胸", "k": "cable_low_fly", "g": ["上胸"], "m": ["upperChest", "chest"]}, {"n": "上斜绳索夹胸", "k": "cable_incline_fly", "g": ["上胸"], "m": ["upperChest", "chest"]}, {"n": "反握高位下拉", "k": "rev_pulldown", "g": ["背阔肌下沿"], "m": ["lats", "upperBack", "biceps"]}, {"n": "壶铃高脚杯深蹲", "k": "kb_goblet", "g": ["股四头", "臀和腿"], "m": ["quadriceps", "gluteal"]}, {"n": "哑铃高脚杯深蹲", "k": "db_goblet", "g": ["股四头", "臀和腿"], "m": ["quadriceps", "gluteal"]}, {"n": "杠铃深蹲（半框深蹲架）", "k": "bar_squat", "g": ["股四头", "臀和腿"], "m": ["quadriceps", "gluteal", "hamstring"]}, {"n": "保加利亚分腿蹲", "k": "split_squat", "g": ["股四头", "臀和腿"], "m": ["quadriceps", "gluteal"]}, {"n": "杠铃罗马尼亚硬拉", "k": "bar_rdl", "g": ["腘绳肌", "臀"], "m": ["hamstring", "gluteal", "lowerBack"]}, {"n": "哑铃罗马尼亚硬拉", "k": "db_rdl", "g": ["腘绳肌", "臀"], "m": ["hamstring", "gluteal", "lowerBack"]}, {"n": "杠铃臀桥", "k": "bar_glute_bridge", "g": ["臀"], "m": ["gluteal", "hamstring"]}, {"n": "哑铃阿诺德推举", "k": "arnold", "g": ["推举"], "m": ["deltoids", "frontDeltoid", "triceps"]}, {"n": "杠铃前平举", "k": "bar_front_raise", "g": ["前束孤立"], "m": ["frontDeltoid", "deltoids"]}, {"n": "坐姿二头肌训练器", "k": "lever_curl", "g": ["肱二头"], "m": ["biceps", "forearm"]}, {"n": "牧师凳杠铃弯举", "k": "preacher_curl", "g": ["肱二头"], "m": ["biceps", "forearm"]}, {"n": "哑铃锤式弯举", "k": "db_hammer", "g": ["肱二头"], "m": ["biceps", "forearm"]}, {"n": "绳索弯举", "k": "cable_curl", "g": ["肱二头"], "m": ["biceps", "forearm"]}, {"n": "杠铃弯举", "k": "bar_curl", "g": ["肱二头"], "m": ["biceps", "forearm"]}, {"n": "绳索下压", "k": "rope_pushdown", "g": ["肱三头"], "m": ["triceps"]}, {"n": "直杆下压", "k": "bar_pushdown", "g": ["肱三头"], "m": ["triceps"]}, {"n": "哑铃颈后臂屈伸", "k": "db_overhead_ext", "g": ["肱三头"], "m": ["triceps"]}, {"n": "俯身哑铃臂屈伸", "k": "db_kickback", "g": ["肱三头"], "m": ["triceps"]}, {"n": "杠铃腕弯举", "k": "wrist_curl", "g": ["前臂"], "m": ["forearm"]}, {"n": "山羊挺身（罗马椅）", "k": "back_ext", "g": ["核心（可选）"], "m": ["lowerBack", "gluteal", "hamstring"]}, {"n": "悬挂举腿（双杠提腿架）", "k": "hanging_leg_raise", "g": ["核心（可选）"], "m": ["abs", "lowerAbs"]}, {"n": "站姿绳索卷腹", "k": "cable_crunch", "g": ["核心（可选）"], "m": ["abs", "obliques"]}, {"n": "弹力带仰卧起坐", "k": "band_situp", "g": ["核心（可选）"], "m": ["abs", "upperAbs"]}, {"n": "爬坡（跑步机）", "k": "cardio_incline", "g": ["有氧"], "m": ["quadriceps", "gluteal", "calves"]}, {"n": "跑步（跑步机）", "k": "cardio_run", "g": ["有氧"], "m": ["quadriceps", "gluteal", "calves"]}, {"n": "爬楼机", "k": "cardio_stepmill", "g": ["有氧"], "m": ["quadriceps", "gluteal", "calves"]}, {"n": "椭圆机", "k": "cardio_elliptical", "g": ["有氧"], "m": ["quadriceps", "gluteal", "calves"]}, {"n": "弹力带反向飞鸟（肩袖激活）", "k": "warm_band_revfly", "g": ["热身·胸", "热身·背", "热身·肩"], "m": ["rearDelts", "rotatorCuff", "upperBack"]}, {"n": "弹力带推胸", "k": "warm_band_press", "g": ["热身·胸"], "m": ["chest", "frontDeltoid", "triceps"]}, {"n": "弹力带高位下拉", "k": "warm_band_pulldown", "g": ["热身·背"], "m": ["lats", "upperBack"]}, {"n": "弹力带侧平举", "k": "warm_band_lat", "g": ["热身·肩"], "m": ["deltoids", "rotatorCuff"]}, {"n": "弹力带肩推", "k": "warm_band_shpress", "g": ["热身·肩"], "m": ["deltoids", "frontDeltoid"]}, {"n": "坐姿腿屈伸（热身轻重量）", "k": "warm_leg_ext", "g": ["热身·腿"], "m": ["quadriceps"]}, {"n": "弹力带深蹲", "k": "warm_band_squat", "g": ["热身·腿"], "m": ["quadriceps", "gluteal"]}, {"n": "弹力带臀后摆", "k": "warm_band_kick", "g": ["热身·腿"], "m": ["gluteal", "hamstring"]}, {"n": "弹力带弯举", "k": "warm_band_curl", "g": ["热身·手臂"], "m": ["biceps"]}, {"n": "弹力带三头伸展", "k": "warm_band_tri", "g": ["热身·手臂"], "m": ["triceps"]}, {"n": "背后扣手胸拉伸", "k": "st_chest", "g": ["拉伸·胸", "拉伸·手臂"], "m": ["chest", "frontDeltoid", "biceps"]}, {"n": "门框胸肩拉伸", "k": "st_chest_wall", "g": ["拉伸·胸"], "m": ["chest", "frontDeltoid"]}, {"n": "站姿体侧拉伸", "k": "st_side", "g": ["拉伸·背"], "m": ["lats", "obliques"]}, {"n": "上背拉伸", "k": "st_upperback", "g": ["拉伸·背", "拉伸·肩"], "m": ["upperBack", "trapezius"]}, {"n": "后束拉伸", "k": "st_reardelt", "g": ["拉伸·肩"], "m": ["rearDelts", "upperBack"]}, {"n": "过头三头拉伸", "k": "st_triceps", "g": ["拉伸·肩", "拉伸·手臂"], "m": ["triceps", "deltoids"]}, {"n": "手腕拉伸", "k": "st_wrist", "g": ["拉伸·手臂"], "m": ["forearm"]}, {"n": "站立股四头拉伸", "k": "st_quad", "g": ["拉伸·腿"], "m": ["quadriceps"]}, {"n": "站立腘绳拉伸", "k": "st_ham", "g": ["拉伸·腿"], "m": ["hamstring"]}, {"n": "站立小腿拉伸", "k": "st_calf", "g": ["拉伸·腿"], "m": ["calves"]}, {"n": "站姿臀部拉伸", "k": "st_glute", "g": ["拉伸·腿"], "m": ["gluteal"]}, {"n": "内收肌拉伸", "k": "st_adductor", "g": ["拉伸·腿"], "m": ["adductors"]}];
 function buildLib(p){LIBMAP={};ALL.forEach(a=>LIBMAP[a.n]=a);}
 function $(id){return document.getElementById(id)}
 function persist(){_cnt=null;localStorage.setItem(KEY,JSON.stringify(log))}
@@ -217,10 +234,10 @@ function fmtSets(e){const k=kindOf(e.name),ss=e.sets||[];
 function labOf(g){g=String(g);if(g.includes("有氧"))return ["坡度/速度"," · ","分钟",false,"有氧"];
   if(g.includes("拉伸"))return ["秒",null,null,false,"拉伸"];
   if(g.includes("热身"))return ["轻重量","kg×","次数",false,"热身"];return ["重量","kg×","次数",true,"R"]}
-function setRow(n,w,r,rir,lab){lab=lab||["重量","kg×","次数",true,"R"];
-  return `<div class="setrow"><span class="idx">${lab[4]}${n}</span>
-  <input type="number" inputmode="decimal" placeholder="${lab[0]}" value="${w==null?'':w}" data-t="w" style="flex:1.2">
-  <span class="sl">${lab[1]||""}</span>${lab[2]!=null?`<input type="number" inputmode="numeric" placeholder="${lab[2]}" value="${r==null?'':r}" data-t="r" style="flex:1">`:""}
+function setRow(n,w,r,rir,lab,ph){lab=lab||["重量","kg×","次数",true,"R"];
+  return `<div class="setrow"><button class="idx" onclick="doneSet(this)" title="点一下标记完成">${lab[4]}${n}</button>
+  <input type="number" inputmode="decimal" placeholder="${(ph&&ph[0]!=null)?ph[0]:lab[0]}" data-phw="${lab[0]}" value="${w==null?'':w}" data-t="w" style="flex:1.2">
+  <span class="sl">${lab[1]||""}</span>${lab[2]!=null?`<input type="number" inputmode="numeric" placeholder="${(ph&&ph[1]!=null)?ph[1]:lab[2]}" data-phr="${lab[2]}" value="${r==null?'':r}" data-t="r" style="flex:1">`:""}
   ${lab[3]?`<span class="sl">RIR</span><input type="number" inputmode="numeric" placeholder="2" value="${rir==null?'':rir}" data-t="rir" style="flex:.8">`:""}
   <button class="del" onclick="this.parentNode.remove()"><svg class="ic"><use href="#i-x"/></svg></button></div>`;}
 let _cnt=null;
@@ -237,12 +254,13 @@ function addEx(a){
   const cur=(a&&a.n&&(a.n===SKIP||names.includes(a.n)))?a.n:(names[0]||SKIP);
   const lab=labOf(g);div.dataset.lab=JSON.stringify(lab);div.dataset.g=g;
   const rs=(a&&a.restore)?{sets:a.sets,note:""}:recSets(a);const sets=(rs.sets&&rs.sets.length)?rs.sets:[[null,null,null]];
+  const _L0=lastOf(cur);const _ls0=(_L0&&_L0.ex&&_L0.ex.sets)||[];
   div.innerHTML=`<div style="font-size:12px;color:var(--muted);margin:2px 0 6px">${ic("target")} ${g}${rs.note?` <span style="color:var(--acc)">· ${rs.note}</span>`:""}</div><div class="ex-h"><select id="sel${idx}" onchange="onSel(${idx})" style="flex:1;height:38px">${names.map(n=>`<option ${n===cur?'selected':''}>${n}</option>`).join("")}<option ${cur===SKIP?'selected':''}>${SKIP}</option></select><button class="del" onclick="this.closest('.ex').remove()"><svg class="ic"><use href="#i-x"/></svg></button></div>
     <button class="imgtoggle" onclick="$('im${idx}').classList.toggle('show')"><svg class="ic"><use href="#i-image"/></svg> 看动图 / 肌肉图</button>
     <input class="exq" id="q${idx}" placeholder="搜索动作（输入可筛选上面的下拉）" oninput="filterSel(${idx},this.value)">
     <div class="ex-imgs" id="im${idx}"></div>
-    <div id="sets${idx}">${sets.map((s,i)=>setRow(i+1,s[0],s[1],s[2],lab)).join("")}</div>
-    <button class="addset" onclick="addSet(${idx})"><svg class="ic"><use href="#i-plus"/></svg> 加一组</button>`;
+    <div id="sets${idx}">${sets.map((s,i)=>setRow(i+1,s[0],s[1],s[2],lab,_ls0[i]?[_ls0[i].w,_ls0[i].r]:null)).join("")}</div>
+    <button class="addset" onclick="addSet(${idx})"><svg class="ic"><use href="#i-plus"/></svg> 加一组</button><button class="addset" onclick="addSetCopy(${idx})"><svg class="ic"><use href="#i-plus"/></svg> 复制上一组</button>`;
   $("exlist").appendChild(div);
   const noadd=lab[4]==="有氧";div.dataset.noadd=noadd?"1":"";
   if(noadd)div.querySelector(".addset").style.display="none";
@@ -253,10 +271,23 @@ function applySkip(idx){const ex=$("ex"+idx);const on=$("sel"+idx).value===SKIP;
   ex.querySelector(".imgtoggle").style.display=on?"none":"";
   if(!ex.dataset.noadd)ex.querySelector(".addset").style.display=on?"none":"";
   ex.style.opacity=on?".45":"";renderImg(idx,on?"":$("sel"+idx).value)}
-function onSel(idx){applySkip(idx)}
+function onSel(idx){applySkip(idx);refreshPh(idx)}
 function renderImg(idx,name){const a=LIBMAP[name];$("im"+idx).innerHTML=a?`<div class="imgbox"><img loading="lazy" src="assets/videos/${a.k}.gif"><div class="il">动图示范</div></div><div class="imgbox"><img loading="lazy" src="assets/muscle/${a.k}.png"><div class="il">重点肌肉</div></div>`:"";}
 function addBlank(){const arr=PLAN[curPart]||[];const g=$("addg").value;const slot=arr.find(a=>a.g===g);addEx({g:g,n:slot?slot.n:null,sets:null})}
-function addSet(idx){const c=$("sets"+idx);const n=c.querySelectorAll(".setrow").length;c.insertAdjacentHTML("beforeend",setRow(n+1,null,null,null,JSON.parse(c.closest(".ex").dataset.lab)))}
+function addSet(idx){const c=$("sets"+idx);const n=c.querySelectorAll(".setrow").length;const ex=c.closest(".ex");const nm=ex.querySelector("select").value;const L=lastOf(nm);const ls=(L&&L.ex&&L.ex.sets)||[];
+  c.insertAdjacentHTML("beforeend",setRow(n+1,null,null,null,JSON.parse(ex.dataset.lab),ls[n]?[ls[n].w,ls[n].r]:null));refreshPh(idx)}
+function addSetCopy(idx){const c=$("sets"+idx);const rows=c.querySelectorAll(".setrow");const last=rows[rows.length-1];if(!last)return;
+  const g=t=>{const e=last.querySelector('[data-t="'+t+'"]');return e?e.value:null};
+  const vw=g("w"),vr=g("r"),vi=g("rir");addSet(idx);const nr=c.querySelectorAll(".setrow");const nw=nr[nr.length-1];
+  const s2=(t,v)=>{if(v==null)return;const e=nw.querySelector('[data-t="'+t+'"]');if(e)e.value=v};
+  s2("w",vw);s2("r",vr);s2("rir",vi)}
+function refreshPh(idx){const ex=$("ex"+idx);const nm=ex.querySelector("select").value;const L=lastOf(nm);const ls=(L&&L.ex&&L.ex.sets)||[];
+  ex.querySelectorAll(".setrow").forEach((r,i)=>{const a=r.querySelector('[data-t="w"]'),b=r.querySelector('[data-t="r"]');
+    if(a)a.placeholder=(ls[i]&&ls[i].w!=null)?ls[i].w:(a.dataset.phw||a.placeholder);
+    if(b)b.placeholder=(ls[i]&&ls[i].r!=null)?ls[i].r:(b.dataset.phr||b.placeholder)})}
+let autoRest=localStorage.getItem("xuetu_autorest")!=="0";
+function doneSet(b){const row=b.closest(".setrow");const on=row.classList.toggle("done");
+  if(on&&autoRest){rtSet(60);rtToggle()}}
 function collect(){const exs=[];
   document.querySelectorAll("#exlist .ex").forEach(ex=>{
     const name=ex.querySelector("select").value;if(name===SKIP)return;const sets=[];
@@ -265,16 +296,17 @@ function collect(){const exs=[];
       if(w||(rr&&rr.value))sets.push({w:+w||0,r:+(rr?rr.value:0)||0,rir:+(ri?ri.value:0)||0});});
     if(name&&sets.length)exs.push({name,sets});});
   return exs;}
-let rtTotal=60,rtLeft=60,rtTimer=null;
-function toggleRT(){const p=$("rtpanel");p.classList.toggle("show")}
-function rtDisp(){const e=$("rtDisp");if(!e)return;e.textContent=rtLeft<=0?"完成":`${Math.floor(rtLeft/60)}:${String(rtLeft%60).padStart(2,"0")}`;e.style.color=rtLeft<=0?"var(--ok)":"";
-  const fb=$("fabT");if(fb){if(rtLeft>0&&rtLeft<rtTotal){fb.style.display="";fb.textContent=rtLeft<=0?"":rtLeft}else fb.style.display="none"}}
+let rtTotal=60,rtLeft=60,rtTimer=null,rtEnd=0,rtRunning=false;
+function toggleRT(){const p=$("rtpanel");p.classList.toggle("show");if(p.classList.contains("show"))rtDisp()}
+function rtLeftNow(){return rtRunning?Math.max(0,Math.ceil((rtEnd-Date.now())/1000)):rtLeft}
+function rtDisp(){const e=$("rtDisp");if(!e)return;const L=rtLeftNow();e.textContent=L<=0?"完成":`${Math.floor(L/60)}:${String(L%60).padStart(2,"0")}`;e.style.color=L<=0?"var(--ok)":"";
+  const fb=$("fabT");if(fb){if(rtRunning&&L>0&&L<rtTotal){fb.style.display="";fb.textContent=L}else fb.style.display="none"}}
 let draftT=null;
 function draftData(){const exs=[];document.querySelectorAll("#exlist .ex").forEach(ex=>{const name=ex.querySelector("select").value;const sets=[];
   ex.querySelectorAll(".setrow").forEach(r=>{const w=r.querySelector('[data-t="w"]').value,rr=r.querySelector('[data-t="r"]'),ri=r.querySelector('[data-t="rir"]');
     if(w||(rr&&rr.value))sets.push([+w||0,+(rr?rr.value:0)||0,+(ri?ri.value:0)||0])});
   exs.push({g:ex.dataset.g||"",n:name,sets})});
-  return {date:$("date").value,part:curPart,note:$("note").value,dur:$("dur").value,cal:$("cal").value,hr:$("hr").value,bw:$("bw").value,exs,ts:Date.now()}}
+  return {date:$("date").value,part:curPart,note:$("note").value,dur:$("dur").value,cal:$("cal").value,hr:$("hr").value,bw:$("bw").value,exs,feel:getFeel(),ts:Date.now()}}
 function saveDraft(){try{const d=draftData();if(!d.exs.length&&!d.note)return;localStorage.setItem("xuetu_draft",JSON.stringify(d))}catch(e){}}
 function scheduleDraft(){clearTimeout(draftT);draftT=setTimeout(saveDraft,500)}
 function clearDraft(){try{localStorage.removeItem("xuetu_draft")}catch(e){}}
@@ -282,7 +314,7 @@ function restoreDraft(){try{const d=JSON.parse(localStorage.getItem("xuetu_draft
   if(Date.now()-(d.ts||0)>86400000)return false;
   if(d.date)$("date").value=d.date;curPart=d.part||curPart;renderParts();buildLib(curPart);$("exlist").innerHTML="";
   d.exs.forEach(e=>{const a=LIBMAP[e.n];addEx({g:(a?a.g[0]:e.g),n:e.n,sets:e.sets,restore:true})});
-  ["note","dur","cal","hr","bw"].forEach(k=>{if(d[k])$(k).value=d[k]});
+  ["note","dur","cal","hr","bw"].forEach(k=>{if(d[k])$(k).value=d[k]});if(d.feel)setFeel(d.feel);
   toast(ic("save")+" 已恢复上次未保存的内容");return true}catch(e){return false}}
 function renderSuggest(){const box=$("suggest");if(!box)return;
   const last={};Object.keys(log).sort().forEach(d=>{const p=(log[d]||{}).part;if(p)last[p]=d});
@@ -295,11 +327,12 @@ function renderStreak(){const box=$("streakBox");if(!box)return;const ds=Object.
   let st=1,cur=new Date(ds[ds.length-1]+"T00:00:00");
   for(let i=ds.length-2;i>=0;i--){const pv=new Date(ds[i]+"T00:00:00");if(Math.round((cur-pv)/86400000)===1){st++;cur=pv}else break}
   box.innerHTML=`<div class="stats"><div class="stat"><div class="v">${wk}<small> / 6 天</small></div><div class="l">本周训练</div></div><div class="stat"><div class="v">${st}<small> 天</small></div><div class="l">连续打卡</div></div></div>`}
-function rtSet(n){rtTotal=n;rtLeft=n;clearInterval(rtTimer);rtTimer=null;const b=$("rtBtn");if(b)b.innerHTML=ic("play")+" 开始";rtDisp()}
-function rtReset(){clearInterval(rtTimer);rtTimer=null;rtLeft=rtTotal;const b=$("rtBtn");if(b)b.innerHTML=ic("play")+" 开始";rtDisp()}
-function rtToggle(){const b=$("rtBtn");if(rtTimer){clearInterval(rtTimer);rtTimer=null;b.innerHTML=ic("play")+" 继续";return}
-  if(rtLeft<=0)rtLeft=rtTotal;b.innerHTML=ic("pause")+" 暂停";
-  rtTimer=setInterval(()=>{rtLeft--;rtDisp();if(rtLeft<=0){clearInterval(rtTimer);rtTimer=null;b.innerHTML=ic("play")+" 开始";rtBeep();toast(ic("timer")+" 休息结束，下一组")}},1000)}
+function rtTick(){const L=rtLeftNow();if(rtRunning&&L<=0){rtRunning=false;rtLeft=0;clearInterval(rtTimer);rtTimer=null;const b=$("rtBtn");if(b)b.innerHTML=ic("play")+" 开始";rtDisp();rtBeep();toast(ic("timer")+" 休息结束，下一组");return}rtDisp()}
+function rtSet(n){rtTotal=n;rtLeft=n;rtEnd=0;rtRunning=false;clearInterval(rtTimer);rtTimer=null;const b=$("rtBtn");if(b)b.innerHTML=ic("play")+" 开始";rtDisp()}
+function rtReset(){rtLeft=rtTotal;rtEnd=0;rtRunning=false;clearInterval(rtTimer);rtTimer=null;const b=$("rtBtn");if(b)b.innerHTML=ic("play")+" 开始";rtDisp()}
+function rtToggle(){const b=$("rtBtn");if(!b)return;
+  if(rtRunning){rtLeft=rtLeftNow();rtRunning=false;clearInterval(rtTimer);rtTimer=null;b.innerHTML=ic("play")+" 继续";rtDisp();return}
+  if(rtLeft<=0)rtLeft=rtTotal;rtRunning=true;rtEnd=Date.now()+rtLeft*1000;b.innerHTML=ic("pause")+" 暂停";clearInterval(rtTimer);rtTimer=setInterval(rtTick,250);rtDisp()}
 function rtBeep(){try{const c=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.25,c.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.25);o.start(c.currentTime+t);o.stop(c.currentTime+t+.3)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
 function prScan(d,exs){const prev={};
   Object.keys(log).forEach(k=>{if(k===d)return;((log[k]||{}).exs||[]).forEach(e=>{if(!isStrength(e.name))return;const nm=normNm(e.name);const o=prev[nm]||(prev[nm]={w:0,sv:0});(e.sets||[]).forEach(s=>{if(!s.w)return;o.w=Math.max(o.w,s.w||0);o.sv=Math.max(o.sv,(s.w||0)*(s.r||0))})})});
@@ -308,11 +341,15 @@ function prScan(d,exs){const prev={};
     let bw=0,bsv=0;(e.sets||[]).forEach(s=>{bw=Math.max(bw,s.w||0);bsv=Math.max(bsv,(s.w||0)*(s.r||0))});
     if(bw>p.w)out.push(`${e.name} 最大重量 ${bw}kg`);else if(bsv>p.sv)out.push(`${e.name} 单组容量 ${bsv}kg`)});
   return out}
+function pickFeel(b){const f=b.dataset.f;document.querySelectorAll('.fb[data-f="'+f+'"]').forEach(x=>x.classList.toggle("on",x===b))}
+function getFeel(){const o={};document.querySelectorAll(".fb.on").forEach(b=>o[b.dataset.f]=+b.dataset.v);return Object.keys(o).length?o:null}
+function setFeel(o){document.querySelectorAll(".fb").forEach(b=>b.classList.remove("on"));if(!o)return;Object.keys(o).forEach(k=>{const b=document.querySelector('.fb[data-f="'+k+'"][data-v="'+o[k]+'"]');if(b)b.classList.add("on")})}
+function setAutoRest(v){autoRest=!!v;try{localStorage.setItem("xuetu_autorest",v?"1":"0")}catch(e){}}
 function saveDay(){const d=$("date").value;if(!d){toast("先选日期");return}
   const exs=collect();if(!exs.length){toast("至少填一个动作");return}
   const old=log[d]||{};
   const prs=prScan(d,exs);
-  log[d]={part:curPart,exs,note:$("note").value.trim(),dur:+$("dur").value||old.dur||null,cal:+$("cal").value||old.cal||null,hr:+$("hr").value||old.hr||null,bw:+$("bw").value||old.bw||null,prs:prs.length?prs:null};persist();
+  log[d]={part:curPart,exs,note:$("note").value.trim(),dur:+$("dur").value||old.dur||null,cal:+$("cal").value||old.cal||null,hr:+$("hr").value||old.hr||null,bw:+$("bw").value||old.bw||null,prs:prs.length?prs:null,feel:getFeel()||old.feel||null};persist();
   toast(prs.length?`${ic("trophy")} ${prs.length} 个新 PR！已保存`:`${ic("save")} 已保存 `+d);renderRecent();renderStreak();clearDraft();cloudPush();}
 const CANON={"面拉":"绳索面拉","坐姿器械腿屈伸":"坐姿腿屈伸","卧姿器械腿弯举":"卧姿腿弯举","蝴蝶机夹胸":"蝴蝶机夹胸·中缝","蝴蝶机夹胸(中缝)":"蝴蝶机夹胸·中缝","蝴蝶机夹胸（中缝）":"蝴蝶机夹胸·中缝","Pendulum蹲(偏高脚位)":"钟摆深蹲（偏高脚位）","钟摆深蹲(偏高脚位)":"钟摆深蹲（偏高脚位）","V把窄距下拉·下沿":"V把窄距下拉","单臂ISO高位下拉":"单臂高位下拉","蝴蝶机下斜夹胸":"坐姿下斜夹胸","上斜推胸机":"上斜器械推胸","侧平举(站姿器械杠杆)":"站姿器械侧平举"};
 function canon(n){return CANON[n]||n}
@@ -375,7 +412,7 @@ function recHtml(d){const r=log[d];const exs=r.exs||[];const vol=exs.reduce((a,e
   const sum=exs.length?exs.map(e=>e.name+" "+e.sets.length+"组").join(" · "):(r.note||"（无动作明细）");
   let detail="";
   if(exs.length){detail=exs.map(e=>{const ss=fmtSets(e);return `<div class="dline"><b>${e.name}</b><span>${ss}</span></div>`;}).join("");}
-  return `<div class="rec" onclick="this.querySelector('.rec-d').classList.toggle('show')"><div class="rec-h"><span><span class="chip">${r.part||'-'}</span>${d}</span><span class="d">${vol?vol.toLocaleString()+"kg":""} <span style="color:var(--acc)">${ic("chevron")}</span></span></div><div class="rec-b">${sum}</div><div class="rec-d">${(r.prs&&r.prs.length)?`<div class="dline"><b style="color:#f5c542">${ic("trophy")} PR</b><span>${r.prs.join(" · ")}</span></div>`:""}${(r.dur||r.cal||r.hr)?`<div class="dline"><b>${ic("activity")} 运动健康</b><span>${[r.dur?r.dur+" 分钟":null,r.cal?r.cal+" kcal":null,r.hr?"平均心率 "+r.hr:null,r.bw?"体重 "+r.bw+"kg":null].filter(Boolean).join(" · ")}</span></div>`:""}${detail||'<div class="dline">（无动作明细）</div>'}${r.note?`<div class="dnote">${ic("pen")} ${r.note}</div>`:''}</div></div>`;}
+  return `<div class="rec" onclick="this.querySelector('.rec-d').classList.toggle('show')"><div class="rec-h"><span><span class="chip">${r.part||'-'}</span>${d}</span><span class="d">${vol?vol.toLocaleString()+"kg":""} <span style="color:var(--acc)">${ic("chevron")}</span></span></div><div class="rec-b">${sum}</div><div class="rec-d">${(r.prs&&r.prs.length)?`<div class="dline"><b style="color:#f5c542">${ic("trophy")} PR</b><span>${r.prs.join(" · ")}</span></div>`:""}${(r.dur||r.cal||r.hr)?`<div class="dline"><b>${ic("activity")} 运动健康</b><span>${[r.dur?r.dur+" 分钟":null,r.cal?r.cal+" kcal":null,r.hr?"平均心率 "+r.hr:null,r.bw?"体重 "+r.bw+"kg":null].filter(Boolean).join(" · ")}</span></div>`:""}${detail||'<div class="dline">（无动作明细）</div>'}${r.feel?`<div class="dline"><b>体感</b><span>${[r.feel.diff?"难度 "+({1:"轻松",2:"适中",3:"吃力"})[r.feel.diff]:null,r.feel.energy?"精力 "+({1:"差",2:"一般",3:"充沛"})[r.feel.energy]:null,r.feel.sore?"酸痛 "+({1:"无",2:"轻微",3:"明显"})[r.feel.sore]:null].filter(Boolean).join(" · ")}</span></div>`:""}${r.note?`<div class="dnote">${ic("pen")} ${r.note}</div>`:''}</div></div>`;}
 let openM=null;
 function toggleMonth(m){openM=(openM===m?"":m);renderRecent()}
 function renderRecent(){renderSuggest();const ds=Object.keys(log).sort().reverse();
@@ -410,21 +447,25 @@ function showMonth(m){$("months").dataset.cur=m;
   const _now=new Date();const _dd=d=>Math.round((_now-new Date(d+"T00:00:00"))/86400000);
   const c28=Object.keys(log).filter(d=>{const t=_dd(d);return t>=0&&t<28}).length;
   const c56=Object.keys(log).filter(d=>{const t=_dd(d);return t>=28&&t<56}).length;
+  const mc={};days.forEach(d=>{((log[d]||{}).exs||[]).forEach(e=>{const a=LIBMAP[e.name]||LIBMAP[canon(e.name)];const ks=(a&&a.m)||[];if(!ks.length)return;const n=(e.sets||[]).length;(ks.forEach(k=>mc[k]=(mc[k]||0)+n))})});
+  const MCN={chest:"胸大肌",upperChest:"上胸",lowerChest:"下胸",lats:"背阔肌",upperBack:"上背",lowerBack:"下背",trapezius:"斜方肌",deltoids:"三角肌",frontDeltoid:"前束",rearDelts:"后束",rotatorCuff:"肩袖",biceps:"肱二头",triceps:"肱三头",forearm:"前臂",abs:"腹肌",upperAbs:"上腹",lowerAbs:"下腹",obliques:"腹斜肌",quadriceps:"股四头",hamstring:"腘绳",gluteal:"臀",calves:"小腿",adductors:"内收肌",abductors:"外展肌"};
+  const ml=Object.entries(mc).sort((a,b)=>b[1]-a[1]).slice(0,10);const mmx=ml.length?ml[0][1]:1;
+  const musCard=ml.length?`<div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">本月肌群覆盖（组数）</div>${ml.map(([k,v])=>`<div class="mini"><span class="nm">${MCN[k]||k}</span><div class="track"><div class="fill" style="width:${Math.round(v/mmx*100)}%"></div></div><span class="ct">${v}</span></div>`).join("")}</div>`:"";
   const paceCard=`<div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">训练节奏</div><div style="font-size:12px;color:var(--muted);margin-top:6px">近 4 周 <b style="color:var(--fg)">${c28}</b> 天 · 前 4 周 ${c56} 天${c28<c56-2?` <span style="color:#f5c542">· 少了 ${c56-c28} 天</span>`:c28>c56+2?` <span style="color:var(--ok)">· 多了 ${c28-c56} 天</span>`:""}</div></div>`;
   const mv=[];for(let i=5;i>=0;i--){const dt=new Date(yy,mm-1-i,1);const k=dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0");let v=0;Object.keys(log).forEach(d=>{if(!d.startsWith(k))return;((log[d]||{}).exs||[]).forEach(e=>{(e.sets||[]).forEach(s=>v+=(s.w||0)*(s.r||0))})});mv.push({label:(dt.getMonth()+1)+"月",v:Math.round(v/1000)})}
   const volCard=`<div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">月度容量（吨）</div>${barChart(mv)}<div style="font-size:12px;color:var(--dim);margin-top:6px">最近 6 个月总容量走势</div></div>`;
   $("reviewBody").innerHTML=`<div class="stats"><div class="stat"><div class="v">${days.length}<small> 天</small></div><div class="l">打卡天数</div></div><div class="stat"><div class="v">${ts}<small> 组</small></div><div class="l">总组数</div></div><div class="stat"><div class="v">${(tv/1000).toFixed(1)}<small> 吨</small></div><div class="l">总容量</div></div><div class="stat"><div class="v">${Object.keys(eb).length}<small> 个</small></div><div class="l">练过动作</div></div></div>
-  ${paceCard}${volCard}
+  ${paceCard}${volCard}${musCard}
   <div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">训练日历</div><div class="cal">${cal}</div><div style="font-size:12px;color:var(--dim);margin-top:8px">格子越深＝当天总容量越大</div></div>
   <div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">部位分布</div>${pb||'<div class="hint">无</div>'}<div style="font-size:12px;color:var(--dim);margin-top:8px">${ic("clock")} 最久没练：${stale||"-"}</div></div>
   <div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">各动作最好成绩</div>${br||'<div class="hint">无</div>'}</div>`;}
 function exportData(){const b=new Blob([JSON.stringify(log,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="训练打卡备份_"+new Date().toISOString().slice(0,10)+".json";a.click();toast("已导出");}
 function importData(inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=e=>{try{const d=JSON.parse(e.target.result);if(confirm("合并导入，同日期覆盖，确定？")){Object.assign(log,d);persist();renderRecent();toast(ic("save")+" 导入成功");}}catch(x){toast("格式不对")}};rd.readAsText(f);}
 $("date").value=new Date().toISOString().slice(0,10);
-renderParts();pickPart("胸");renderRecent();renderStreak();renderSuggest();
+renderParts();pickPart("胸");renderRecent();renderStreak();renderSuggest();const _ar=$("autorest");if(_ar)_ar.checked=autoRest;
 restoreDraft();
 document.addEventListener("input",scheduleDraft);document.addEventListener("change",scheduleDraft);
-document.addEventListener("visibilitychange",()=>{if(document.hidden)saveDraft()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)saveDraft();else rtDisp()});
 window.addEventListener("pagehide",saveDraft);
 // ==== 云端同步 ====
 const CLOUD_API="https://api.github.com/repos/fourbain-lab/xuetu-train/contents/data/log.json";
