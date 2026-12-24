@@ -76,7 +76,7 @@ textarea{height:auto;padding:8px 10px;min-height:44px}
 <h1>🏋️ 雪兔训练打卡</h1>
 <div class="sub">选部位自动出计划 · 点动作看动图+肌肉图 · 月度回顾</div>
 <div class="bar"></div>
-<div class="tabs"><div class="tab on" data-p="daka">📝 打卡</div><div class="tab" data-p="review">📊 月度回顾</div></div>
+<div class="tabs"><div class="tab on" data-p="daka">📝 打卡</div><div class="tab" data-p="review">📊 月度回顾</div><div class="tab" data-p="prog">📈 进步</div></div>
 
 <div class="pane on" id="p-daka">
   <div class="card">
@@ -87,7 +87,7 @@ textarea{height:auto;padding:8px 10px;min-height:44px}
   </div>
   <div id="exlist"></div>
   <div style="display:flex;gap:8px;align-items:center"><select id="addg" style="flex:1;height:38px"></select><button class="addex" onclick="addBlank()">＋ 加一个动作</button></div>
-  <div class="card" style="margin-top:12px"><label class="lab">今日备注（有氧/状态等）</label><textarea id="note" placeholder="例：练后爬坡30min / 左肩有点响..."></textarea></div>
+  <div class="card" style="margin-top:12px"><label class="lab">运动健康数据（可选，填了会显示在记录里）</label><div style="display:flex;gap:8px"><input type="number" id="dur" placeholder="时长 min" style="flex:1;height:38px;text-align:center"><input type="number" id="cal" placeholder="卡路里" style="flex:1;height:38px;text-align:center"><input type="number" id="hr" placeholder="平均心率" style="flex:1;height:38px;text-align:center"></div></div><div class="card" style="margin-top:12px"><label class="lab">今日备注（有氧/状态等）</label><textarea id="note" placeholder="例：练后爬坡30min / 左肩有点响..."></textarea></div>
   <button class="save" onclick="saveDay()">💾 保存今天打卡</button>
   <div style="margin-top:22px"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700;margin-bottom:10px">📜 训练记录（点开看每个动作明细）</div><div id="recent"></div></div>
   <div class="tools"><button onclick="exportData()">⬇️ 导出备份</button><button onclick="document.getElementById('imp').click()">⬆️ 导入恢复</button></div>
@@ -103,6 +103,7 @@ textarea{height:auto;padding:8px 10px;min-height:44px}
 </div>
 
 <div class="pane" id="p-review"><div class="months" id="months"></div><div id="reviewBody"><div class="hint">选月份查看回顾</div></div></div>
+<div class="pane" id="p-prog"><div class="card"><label class="lab">选动作</label><select id="progSel" onchange="renderProgress()" style="width:100%;height:40px"></select></div><div id="progBody"></div></div>
 </div>
 <div class="toast" id="toast"></div>
 <script>
@@ -124,6 +125,7 @@ document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
   document.querySelectorAll(".pane").forEach(x=>x.classList.remove("on"));
   t.classList.add("on");$("p-"+t.dataset.p).classList.add("on");
   if(t.dataset.p==="review")renderMonths();
+  if(t.dataset.p==="prog")renderProgress();
 });
 function renderParts(){
   $("parts").innerHTML=Object.keys(PLAN).map(p=>`<div class="pbtn ${p===curPart?'on':''}" onclick="pickPart('${p}')">${p}</div>`).join("");
@@ -156,8 +158,8 @@ function addEx(a){
   const names=ALL.filter(x=>x.g.includes(g)).map(x=>x.n);
   const cur=(a&&a.n&&(a.n===SKIP||names.includes(a.n)))?a.n:(names[0]||SKIP);
   const lab=labOf(g);div.dataset.lab=JSON.stringify(lab);
-  const sets=(a&&a.sets&&a.sets.length)?a.sets:[[null,null,null]];
-  div.innerHTML=`<div style="font-size:12.5px;color:var(--muted);margin:2px 0 6px">🎯 ${g}</div><div class="ex-h"><select id="sel${idx}" onchange="onSel(${idx})" style="flex:1;height:38px">${names.map(n=>`<option ${n===cur?'selected':''}>${n}</option>`).join("")}<option ${cur===SKIP?'selected':''}>${SKIP}</option></select><button class="del" onclick="this.closest('.ex').remove()">✕</button></div>
+  const rs=recSets(a);const sets=(rs.sets&&rs.sets.length)?rs.sets:[[null,null,null]];
+  div.innerHTML=`<div style="font-size:12.5px;color:var(--muted);margin:2px 0 6px">🎯 ${g}${rs.note?` <span style="color:var(--acc)">· ${rs.note}</span>`:""}</div><div class="ex-h"><select id="sel${idx}" onchange="onSel(${idx})" style="flex:1;height:38px">${names.map(n=>`<option ${n===cur?'selected':''}>${n}</option>`).join("")}<option ${cur===SKIP?'selected':''}>${SKIP}</option></select><button class="del" onclick="this.closest('.ex').remove()">✕</button></div>
     <button class="imgtoggle" onclick="$('im${idx}').classList.toggle('show')">📷 看动图 / 肌肉图</button>
     <div class="ex-imgs" id="im${idx}"></div>
     <div id="sets${idx}">${sets.map((s,i)=>setRow(i+1,s[0],s[1],s[2],lab)).join("")}</div>
@@ -186,14 +188,55 @@ function collect(){const exs=[];
   return exs;}
 function saveDay(){const d=$("date").value;if(!d){toast("先选日期");return}
   const exs=collect();if(!exs.length){toast("至少填一个动作");return}
-  log[d]={part:curPart,exs,note:$("note").value.trim()};persist();toast("✅ 已保存 "+d);renderRecent();cloudPush();}
+  const old=log[d]||{};
+  log[d]={part:curPart,exs,note:$("note").value.trim(),dur:+$("dur").value||old.dur||null,cal:+$("cal").value||old.cal||null,hr:+$("hr").value||old.hr||null};persist();toast("✅ 已保存 "+d);renderRecent();cloudPush();}
+function normNm(s){return String(s).replace(/[*＊①②③④⑤⑥⑦⑧⑨⑩\s]/g,"").replace(/（/g,"(").replace(/）/g,")")}
+const ALIAS={"侧平举":["哑铃侧平举","站姿器械侧平举"],"绳索直臂下压":["直臂下压(绳索或直杆)"],"哑铃侧平举":["侧平举"],"站姿器械侧平举":["侧平举"],"直臂下压（绳索或直杆）":["绳索直臂下压"]};
+function lastOf(name){const ts=[name];if(ALIAS[name])ts.push(...ALIAS[name]);const nt=ts.map(normNm);
+  const ds=Object.keys(log).sort().reverse();
+  for(const d of ds){for(const e of ((log[d]||{}).exs||[])){if(nt.includes(normNm(e.name)))return {d,ex:e}}}
+  for(const d of ds){for(const e of ((log[d]||{}).exs||[])){const ne=normNm(e.name);if(nt.some(t=>ne.includes(t)||t.includes(ne)))return {d,ex:e}}}
+  return null}
+function recSets(a){const d=(a&&a.sets)||[];if(!d.length||kindOf(a.n)!=="s")return {sets:d,note:""};
+  const L=lastOf(a.n);if(!L)return {sets:d,note:""};
+  const ss=L.ex.sets||[];const last=ss[ss.length-1];if(!last||!last.w)return {sets:d,note:""};
+  const rr=(d||[]).map(x=>x[1]).filter(Boolean),cc={};rr.forEach(v=>cc[v]=(cc[v]||0)+1);const tgt=rr.sort((a,b)=>cc[b]-cc[a])[0]||12;let w=last.w,tag="维持";
+  if((last.rir||0)>=2&&(last.r||0)>=tgt){w=+(last.w+2.5).toFixed(1);tag="↑ 加重"}
+  else if((last.rir||0)<=0){tag="力竭→维持"}
+  const base=d[d.length-1][0]||w;
+  const sets=d.map(x=>[+(w+(x[0]-base)).toFixed(1),x[1],x[2]]);
+  return {sets,note:`上次 ${L.d.slice(5)} ${last.w}×${last.r}(RIR${last.rir}) → ${tag} ${w}kg`}}
+function progNames(){const c={};Object.values(log).forEach(r=>((r.exs)||[]).forEach(e=>{if(isStrength(e.name))c[e.name]=(c[e.name]||0)+1}));return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+function lineChart(pts,key,color){const W=320,H=110,P=18,n=pts.length;
+  const vs=pts.map(p=>p[key]),mx=Math.max(...vs),mn=Math.min(...vs),sp=(mx-mn)||1;
+  const X=i=>P+(n===1?W/2-P:i*(W-2*P)/(n-1)),Y=v=>H-P-((v-mn)/sp)*(H-2*P);
+  const path=pts.map((p,i)=>`${i?"L":"M"}${X(i).toFixed(1)},${Y(p[key]).toFixed(1)}`).join(" ");
+  const dots=pts.map((p,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(p[key]).toFixed(1)}" r="2.6" fill="${color}"/>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block"><path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>${dots}</svg>`}
+function renderProgress(){const ns=progNames();if(!ns.length){$("progBody").innerHTML='<div class="hint">还没有力量记录</div>';return}
+  const sel=$("progSel");const cur=(sel.value&&ns.includes(sel.value))?sel.value:ns[0];
+  sel.innerHTML=ns.map(n=>`<option ${n===cur?"selected":""}>${n}</option>`).join("");
+  const pts=Object.keys(log).sort().map(d=>{const r=log[d];const e=((r||{}).exs||[]).find(x=>x.name===cur);if(!e)return null;
+    const s=e.sets||[];if(!s.length)return null;
+    const mw=Math.max(...s.map(x=>x.w||0));const vol=s.reduce((a,x)=>a+(x.w||0)*(x.r||0),0);
+    const L=s[s.length-1];return {d,mw,vol,r:L.r,rir:L.rir}}).filter(Boolean);
+  if(!pts.length){$("progBody").innerHTML='<div class="hint">该动作还没有记录</div>';return}
+  const last=pts[pts.length-1];
+  $("progBody").innerHTML=`<div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">最大重量（kg）</div>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:4px">最高 ${Math.max(...pts.map(p=>p.mw))}kg · 最近 ${last.mw}kg</div>${lineChart(pts,"mw","#5e6ad2")}
+    <div style="font-size:11.5px;color:var(--dim);margin-top:4px">${pts[0].d.slice(5)} → ${last.d.slice(5)}（${pts.length} 次）</div></div>
+    <div class="card" style="margin-top:12px"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">总训练量（kg）</div>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:4px">最高 ${Math.max(...pts.map(p=>p.vol))}kg · 最近 ${last.vol}kg</div>${lineChart(pts,"vol","#00A88E")}</div>
+    <div class="card" style="margin-top:12px"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">最近一次</div>
+    <div style="font-size:13px;color:var(--muted);margin-top:6px">${last.d} · ${last.mw}kg × ${last.r}${last.rir!=null?" · RIR"+last.rir:""}</div></div>`}
+
 function renderRecent(){const ds=Object.keys(log).sort().reverse();
   if(!ds.length){$("recent").innerHTML='<div class="hint">还没有打卡记录</div>';return}
   $("recent").innerHTML=ds.map(d=>{const r=log[d];const exs=r.exs||[];const vol=exs.reduce((a,e)=>a+(isStrength(e.name)?e.sets.reduce((b,s)=>b+(s.w||0)*(s.r||0),0):0),0);
     const sum=exs.length?exs.map(e=>e.name+" "+e.sets.length+"组").join(" · "):(r.note||"（无动作明细）");
     let detail="";
     if(exs.length){detail=exs.map(e=>{const ss=fmtSets(e);return `<div class="dline"><b>${e.name}</b><span>${ss}</span></div>`;}).join("");}
-    return `<div class="rec" onclick="this.querySelector('.rec-d').classList.toggle('show')"><div class="rec-h"><span><span class="chip">${r.part||'-'}</span>${d}</span><span class="d">${vol?vol.toLocaleString()+"kg":""} <span style="color:var(--acc)">▾</span></span></div><div class="rec-b">${sum}</div><div class="rec-d">${detail||'<div class="dline">（无动作明细）</div>'}${r.note?'<div class="dnote">📝 '+r.note+'</div>':''}</div></div>`;}).join("");}
+    return `<div class="rec" onclick="this.querySelector('.rec-d').classList.toggle('show')"><div class="rec-h"><span><span class="chip">${r.part||'-'}</span>${d}</span><span class="d">${vol?vol.toLocaleString()+"kg":""} <span style="color:var(--acc)">▾</span></span></div><div class="rec-b">${sum}</div><div class="rec-d">${(r.dur||r.cal||r.hr)?`<div class="dline"><b>🏃 运动健康</b><span>${[r.dur?r.dur+" 分钟":null,r.cal?r.cal+" kcal":null,r.hr?"平均心率 "+r.hr:null].filter(Boolean).join(" · ")}</span></div>`:""}${detail||'<div class="dline">（无动作明细）</div>'}${r.note?'<div class="dnote">📝 '+r.note+'</div>':''}</div></div>`;}).join("");}
 function allMonths(){const s=new Set(Object.keys(log).map(d=>d.slice(0,7)));return [...s].sort().reverse();}
 function renderMonths(){const ms=allMonths();if(!ms.length){$("months").innerHTML="";$("reviewBody").innerHTML='<div class="hint">还没有数据</div>';return}
   const cur=$("months").dataset.cur||ms[0];$("months").dataset.cur=cur;
