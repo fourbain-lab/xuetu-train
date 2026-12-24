@@ -247,8 +247,8 @@ function renderProgress(){const ns=progNames();if(!ns.length){$("progBody").inne
     const L=s[s.length-1];return {d,mw,vol,e1,r:L.r,rir:L.rir}}).filter(Boolean);
   if(!pts.length){$("progBody").innerHTML='<div class="hint">该动作还没有记录</div>';return}
   const last=pts[pts.length-1];
-  let pl="";if(pts.length>=3){let k=1;for(let i=pts.length-1;i>0;i--){if(pts[i].mw===pts[i-1].mw)k++;else break}
-    if(k>=3)pl=`<div class="card" style="border-left:3px solid #f5c542;margin-bottom:12px"><div class="lab" style="font-size:13.5px;color:#f5c542;font-weight:700">⚠️ 停滞提示</div><div style="font-size:12.5px;color:var(--muted);margin-top:4px">最大重量连续 ${k} 次都是 ${last.mw}kg。可以试试：每组次数 +1，或换到 ${last.mw+2.5}kg 做 8-10 次。</div></div>`}
+  let pl="";if(pts.length>=4){let k=1;for(let i=pts.length-2;i>=0;i--){if(pts[i].e1<=0)continue;if(pts[i].e1<=last.e1+0.01)k++;else break}
+    if(k>=3)pl=`<div class="card" style="border-left:3px solid #f5c542;margin-bottom:12px"><div class="lab" style="font-size:13.5px;color:#f5c542;font-weight:700">⚠️ 停滞提示</div><div style="font-size:12.5px;color:var(--muted);margin-top:4px">最近 ${k} 次估算 1RM 没涨（停在 ${last.e1.toFixed(1)}kg）。可以试试：每组次数 +1，或换到 ${last.mw+2.5}kg 做 8-10 次。</div></div>`}
   $("progBody").innerHTML=pl+`<div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">最大重量（kg）</div>
     <div style="font-size:12.5px;color:var(--muted);margin-bottom:4px">最高 ${Math.max(...pts.map(p=>p.mw))}kg · 最近 ${last.mw}kg</div>${lineChart(pts,"mw","#5e6ad2")}
     <div style="font-size:11.5px;color:var(--dim);margin-top:4px">${pts[0].d.slice(5)} → ${last.d.slice(5)}（${pts.length} 次）</div></div>
