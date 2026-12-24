@@ -7,14 +7,14 @@
 :root{--bg:#0C0E11;--card:#161b24;--card2:#1a2030;--line:#232833;--fg:#f2f3f5;--muted:#a6adb8;--dim:#6b7280;--acc:#5e6ad2;--ok:#00A88E;--red:#f2555a}
 body{font-family:'HarmonyOS Sans SC','PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--fg);padding:14px;padding-bottom:80px;line-height:1.5}
 .wrap{max-width:640px;margin:0 auto}
-h1{font-size:20px;font-weight:700}
+h1{font-size:18px;font-weight:700}
 .sub{color:var(--dim);font-size:12px;margin-top:2px}
 .bar{height:3px;width:48px;background:linear-gradient(90deg,var(--acc),transparent);border-radius:2px;margin:8px 0 14px}
 .tabs{display:flex;gap:8px;margin-bottom:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
 .tab{flex:1;text-align:center;padding:10px;border-radius:9px;font-weight:700;font-size:14px;color:var(--muted);cursor:pointer}
 .tab.on{background:var(--acc);color:#fff}
 .pane{display:none}.pane.on{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card{background:var(--card);border-radius:10px;padding:14px;margin-bottom:12px}
 .lab{font-size:12px;color:var(--dim);margin-bottom:6px;display:block}
 input,select,textarea{background:#0f1320;border:1px solid var(--line);color:var(--fg);border-radius:8px;height:40px;padding:0 10px;font-size:14px;width:100%;font-family:inherit;appearance:none;-webkit-appearance:none;outline:none}
 select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
@@ -23,12 +23,12 @@ textarea{height:auto;padding:8px 10px;min-height:44px}
 .partbtns{display:flex;gap:8px}
 .pbtn{flex:1;text-align:center;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--card2);font-weight:700;font-size:14px;color:var(--muted);cursor:pointer}
 .pbtn.on{background:rgba(94,106,210,.2);border-color:var(--acc);color:#aab2ff}
-.tip{font-size:11.5px;color:var(--ok);margin-top:6px}
+.tip{font-size:12px;color:var(--ok);margin-top:6px}
 .ex{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
 .ex-h{display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
-.ex-h .nm{font-weight:700;font-size:15px}
+.ex-h .nm{font-weight:700;font-size:14px}
 .ex-h .en{color:var(--dim);font-size:11px;margin-top:2px}
-.ex-h .arrow{color:var(--acc);font-size:16px}
+.ex-h .arrow{color:var(--acc);font-size:14px}
 .ex-imgs{display:none;gap:8px;margin:10px 0}
 .ex-imgs.show{display:flex}
 .imgbox{flex:1;background:#0f1320;border:1px solid var(--line);border-radius:9px;padding:6px;text-align:center}
@@ -36,45 +36,45 @@ textarea{height:auto;padding:8px 10px;min-height:44px}
 .imgbox .il{font-size:11px;color:var(--dim);margin-top:4px}
 .setrow{display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
 .setrow .idx{color:var(--dim);font-size:12px;width:24px;flex:none}
-.setrow input{height:36px;text-align:center;font-size:13px;padding:0 4px}
+.setrow input{height:36px;text-align:center;font-size:14px;padding:0 4px}
 .sl{color:var(--dim);font-size:11px;flex:none}
-.del{background:transparent;border:none;color:var(--red);font-size:15px;cursor:pointer;padding:0 4px;flex:none}
-.addset,.addex{background:#1d2537;border:1px solid var(--line);color:var(--acc);border-radius:8px;padding:9px 12px;font-weight:700;font-size:13px;cursor:pointer;width:100%;margin-top:8px}
-.imgtoggle{background:transparent;border:1px dashed var(--line);color:var(--acc);border-radius:8px;padding:8px;font-size:12.5px;font-weight:700;cursor:pointer;width:100%;margin-top:8px}
+.del{background:transparent;border:none;color:var(--red);font-size:14px;cursor:pointer;padding:0 4px;flex:none}
+.addset,.addex{background:#1d2537;border:1px solid var(--line);color:var(--acc);border-radius:8px;padding:9px 12px;font-weight:700;font-size:14px;cursor:pointer;width:100%;margin-top:8px}
+.imgtoggle{background:transparent;border:1px dashed var(--line);color:var(--acc);border-radius:8px;padding:8px;font-size:12px;font-weight:700;cursor:pointer;width:100%;margin-top:8px}
 .addex{color:var(--ok);margin-top:12px}
-.save{background:var(--acc);color:#fff;border:none;border-radius:10px;padding:14px;font-weight:700;font-size:15px;cursor:pointer;width:100%;margin-top:6px}
+.save{background:var(--acc);color:#fff;border:none;border-radius:10px;padding:14px;font-weight:700;font-size:14px;cursor:pointer;width:100%;margin-top:6px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.cal .c{aspect-ratio:1;border-radius:5px;background:#12151c;display:flex;align-items:center;justify-content:center;font-size:10.5px;color:var(--dim)}
+.cal .c{aspect-ratio:1;border-radius:5px;background:#12151c;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--dim)}
 .cal .c.h{background:transparent}
 .cal .c.on{color:#fff}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ok);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;z-index:99}
 .toast.show{opacity:1}
-.rec{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px}
+.rec{background:var(--card);border-radius:10px;padding:12px;margin-bottom:8px}
 .rec-h{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
 .rec-h .d{color:var(--dim);font-size:12px;font-weight:400}
-.rec-b{color:var(--muted);font-size:12.5px;margin-top:6px;line-height:1.7}
+.rec-b{color:var(--muted);font-size:12px;margin-top:6px;line-height:1.7}
 .rec-d{display:none;margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
 .rec-d.show{display:block}
-.dline{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--muted);padding:5px 0;border-bottom:1px solid rgba(35,40,51,.5)}
-.dline b{color:var(--fg);font-size:13px}
-.dline span{color:var(--dim);font-size:11.5px}
+.dline{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted);padding:5px 0;border-bottom:1px solid rgba(35,40,51,.5)}
+.dline b{color:var(--fg);font-size:14px}
+.dline span{color:var(--dim);font-size:12px}
 .dnote{margin-top:8px;color:var(--ok);font-size:12px}
 .chip{display:inline-block;background:rgba(94,106,210,.18);color:#aab2ff;border-radius:999px;padding:1px 9px;font-size:11px;font-weight:700;margin-right:6px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
 .stat .v{font-size:26px;font-weight:700}.stat .v small{font-size:12px;color:var(--dim);font-weight:400}
 .stat .l{color:var(--dim);font-size:12px;margin-top:2px}
-.mini{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px}
+.mini{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px}
 .mini .nm{width:96px;color:var(--muted);flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini .track{flex:1;height:8px;background:var(--card2);border-radius:5px;overflow:hidden}
 .mini .fill{height:100%;background:linear-gradient(90deg,var(--acc),var(--ok));border-radius:5px}
 .mini .ct{color:var(--dim);font-size:12px;width:48px;text-align:right;flex:none}
 .months{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px}
-.mbtn{padding:7px 14px;border:1px solid var(--line);border-radius:9px;background:var(--card2);color:var(--muted);font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+.mbtn{padding:7px 14px;border:1px solid var(--line);border-radius:9px;background:var(--card2);color:var(--muted);font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
 .mbtn.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .hint{color:var(--dim);font-size:12px;text-align:center;padding:20px}
 .tools{display:flex;gap:8px;margin-top:12px}
-.tools button{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:11px;font-size:13px;font-weight:700;cursor:pointer}
+.tools button{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:11px;font-size:14px;font-weight:700;cursor:pointer}
 </style></head><body>
 <div class="wrap">
 <h1>🏋️ 雪兔训练打卡</h1>
@@ -94,14 +94,14 @@ textarea{height:auto;padding:8px 10px;min-height:44px}
   <div class="card" style="margin-top:12px"><label class="lab">运动健康数据（可选，填了会显示在记录里）</label><div style="display:flex;gap:8px"><input type="number" id="dur" placeholder="时长 min" style="flex:1;height:38px;text-align:center"><input type="number" id="cal" placeholder="卡路里" style="flex:1;height:38px;text-align:center"><input type="number" id="hr" placeholder="平均心率" style="flex:1;height:38px;text-align:center"></div></div><div class="card" style="margin-top:12px"><label class="lab">今日备注（有氧/状态等）</label><textarea id="note" placeholder="例：练后爬坡30min / 左肩有点响..."></textarea></div>
   <button class="save" onclick="saveDay()">💾 保存今天打卡</button>
   <div class="card" style="margin-top:12px"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">⏱ 组间休息计时</div>
-    <div id="rtDisp" style="font-size:34px;font-weight:700;text-align:center;letter-spacing:1px;font-variant-numeric:tabular-nums;padding:4px 0">1:00</div>
-    <div class="tools" style="margin-top:0"><button onclick="rtSet(60)">60s</button><button onclick="rtSet(90)">90s</button><button onclick="rtSet(120)">120s</button><button id="rtBtn" onclick="rtToggle()">▶ 开始</button></div>
+    <div id="rtDisp" style="font-size:26px;font-weight:700;text-align:center;letter-spacing:1px;font-variant-numeric:tabular-nums;padding:4px 0">1:00</div>
+    <div class="tools" style="margin-top:0"><button onclick="rtSet(60)">60s</button><button onclick="rtSet(90)">90s</button><button onclick="rtSet(120)">120s</button><button id="rtBtn" onclick="rtToggle()">▶ 开始</button><button onclick="rtReset()">⟲ 重置</button></div>
   </div>
   <div style="margin-top:22px"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700;margin-bottom:10px">📜 训练记录（点开看每个动作明细）</div><div id="recent"></div></div>
   <div class="tools"><button onclick="exportData()">⬇️ 导出备份</button><button onclick="document.getElementById('imp').click()">⬆️ 导入恢复</button></div>
   <div class="card" style="margin-top:12px">
     <div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">☁️ 云端同步（换设备不丢）</div>
-    <div id="cloudst" style="font-size:12.5px;color:var(--muted);margin-bottom:8px">未开启 · 设置 token 后保存会自动同步到 GitHub</div>
+    <div id="cloudst" style="font-size:12px;color:var(--muted);margin-bottom:8px">未开启 · 设置 token 后保存会自动同步到 GitHub</div>
     <div class="tools" style="margin-top:0">
       <button onclick="setToken()">🔑 设置 GitHub Token</button>
       <button onclick="cloudPush(true)">☁️ 立即同步</button>
@@ -167,7 +167,7 @@ function addEx(a){
   const cur=(a&&a.n&&(a.n===SKIP||names.includes(a.n)))?a.n:(names[0]||SKIP);
   const lab=labOf(g);div.dataset.lab=JSON.stringify(lab);
   const rs=recSets(a);const sets=(rs.sets&&rs.sets.length)?rs.sets:[[null,null,null]];
-  div.innerHTML=`<div style="font-size:12.5px;color:var(--muted);margin:2px 0 6px">🎯 ${g}${rs.note?` <span style="color:var(--acc)">· ${rs.note}</span>`:""}</div><div class="ex-h"><select id="sel${idx}" onchange="onSel(${idx})" style="flex:1;height:38px">${names.map(n=>`<option ${n===cur?'selected':''}>${n}</option>`).join("")}<option ${cur===SKIP?'selected':''}>${SKIP}</option></select><button class="del" onclick="this.closest('.ex').remove()">✕</button></div>
+  div.innerHTML=`<div style="font-size:12px;color:var(--muted);margin:2px 0 6px">🎯 ${g}${rs.note?` <span style="color:var(--acc)">· ${rs.note}</span>`:""}</div><div class="ex-h"><select id="sel${idx}" onchange="onSel(${idx})" style="flex:1;height:38px">${names.map(n=>`<option ${n===cur?'selected':''}>${n}</option>`).join("")}<option ${cur===SKIP?'selected':''}>${SKIP}</option></select><button class="del" onclick="this.closest('.ex').remove()">✕</button></div>
     <button class="imgtoggle" onclick="$('im${idx}').classList.toggle('show')">📷 看动图 / 肌肉图</button>
     <div class="ex-imgs" id="im${idx}"></div>
     <div id="sets${idx}">${sets.map((s,i)=>setRow(i+1,s[0],s[1],s[2],lab)).join("")}</div>
@@ -197,6 +197,7 @@ function collect(){const exs=[];
 let rtTotal=60,rtLeft=60,rtTimer=null;
 function rtDisp(){const e=$("rtDisp");if(!e)return;e.textContent=rtLeft<=0?"完成":`${Math.floor(rtLeft/60)}:${String(rtLeft%60).padStart(2,"0")}`;e.style.color=rtLeft<=0?"var(--ok)":""}
 function rtSet(n){rtTotal=n;rtLeft=n;clearInterval(rtTimer);rtTimer=null;const b=$("rtBtn");if(b)b.textContent="▶ 开始";rtDisp()}
+function rtReset(){clearInterval(rtTimer);rtTimer=null;rtLeft=rtTotal;const b=$("rtBtn");if(b)b.textContent="▶ 开始";rtDisp()}
 function rtToggle(){const b=$("rtBtn");if(rtTimer){clearInterval(rtTimer);rtTimer=null;b.textContent="▶ 继续";return}
   if(rtLeft<=0)rtLeft=rtTotal;b.textContent="⏸ 暂停";
   rtTimer=setInterval(()=>{rtLeft--;rtDisp();if(rtLeft<=0){clearInterval(rtTimer);rtTimer=null;b.textContent="▶ 开始";rtBeep();toast("⏱ 休息结束，下一组")}},1000)}
@@ -248,17 +249,17 @@ function renderProgress(){const ns=progNames();if(!ns.length){$("progBody").inne
   if(!pts.length){$("progBody").innerHTML='<div class="hint">该动作还没有记录</div>';return}
   const last=pts[pts.length-1];
   let pl="";if(pts.length>=4){let k=1;for(let i=pts.length-2;i>=0;i--){if(pts[i].e1<=0)continue;if(pts[i].e1<=last.e1+0.01)k++;else break}
-    if(k>=3)pl=`<div class="card" style="border-left:3px solid #f5c542;margin-bottom:12px"><div class="lab" style="font-size:13.5px;color:#f5c542;font-weight:700">⚠️ 停滞提示</div><div style="font-size:12.5px;color:var(--muted);margin-top:4px">最近 ${k} 次估算 1RM 没涨（停在 ${last.e1.toFixed(1)}kg）。可以试试：每组次数 +1，或换到 ${last.mw+2.5}kg 做 8-10 次。</div></div>`}
+    if(k>=3)pl=`<div class="card" style="border-left:3px solid #f5c542;margin-bottom:12px"><div class="lab" style="font-size:14px;color:#f5c542;font-weight:700">⚠️ 停滞提示</div><div style="font-size:12px;color:var(--muted);margin-top:4px">最近 ${k} 次估算 1RM 没涨（停在 ${last.e1.toFixed(1)}kg）。可以试试：每组次数 +1，或换到 ${last.mw+2.5}kg 做 8-10 次。</div></div>`}
   $("progBody").innerHTML=pl+`<div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">最大重量（kg）</div>
-    <div style="font-size:12.5px;color:var(--muted);margin-bottom:4px">最高 ${Math.max(...pts.map(p=>p.mw))}kg · 最近 ${last.mw}kg</div>${lineChart(pts,"mw","#5e6ad2")}
-    <div style="font-size:11.5px;color:var(--dim);margin-top:4px">${pts[0].d.slice(5)} → ${last.d.slice(5)}（${pts.length} 次）</div></div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:4px">最高 ${Math.max(...pts.map(p=>p.mw))}kg · 最近 ${last.mw}kg</div>${lineChart(pts,"mw","#5e6ad2")}
+    <div style="font-size:12px;color:var(--dim);margin-top:4px">${pts[0].d.slice(5)} → ${last.d.slice(5)}（${pts.length} 次）</div></div>
     <div class="card" style="margin-top:12px"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">总训练量（kg）</div>
-    <div style="font-size:12.5px;color:var(--muted);margin-bottom:4px">最高 ${Math.max(...pts.map(p=>p.vol))}kg · 最近 ${last.vol}kg</div>${lineChart(pts,"vol","#00A88E")}</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:4px">最高 ${Math.max(...pts.map(p=>p.vol))}kg · 最近 ${last.vol}kg</div>${lineChart(pts,"vol","#00A88E")}</div>
     <div class="card" style="margin-top:12px"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">估算 1RM（Epley）</div>
-    <div style="font-size:12.5px;color:var(--muted);margin-bottom:4px">最高 ${Math.max(...pts.map(p=>p.e1)).toFixed(1)}kg · 最近 ${last.e1.toFixed(1)}kg</div>${lineChart(pts,"e1","#f5c542")}
-    <div style="font-size:11.5px;color:var(--dim);margin-top:4px">重量×(1+次数/30)，看力量趋势用</div></div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:4px">最高 ${Math.max(...pts.map(p=>p.e1)).toFixed(1)}kg · 最近 ${last.e1.toFixed(1)}kg</div>${lineChart(pts,"e1","#f5c542")}
+    <div style="font-size:12px;color:var(--dim);margin-top:4px">重量×(1+次数/30)，看力量趋势用</div></div>
     <div class="card" style="margin-top:12px"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">最近一次</div>
-    <div style="font-size:13px;color:var(--muted);margin-top:6px">${last.d} · ${last.mw}kg × ${last.r}${last.rir!=null?" · RIR"+last.rir:""}</div></div>`}
+    <div style="font-size:14px;color:var(--muted);margin-top:6px">${last.d} · ${last.mw}kg × ${last.r}${last.rir!=null?" · RIR"+last.rir:""}</div></div>`}
 function renderRecent(){const ds=Object.keys(log).sort().reverse();
   if(!ds.length){$("recent").innerHTML='<div class="hint">还没有打卡记录</div>';return}
   $("recent").innerHTML=ds.map(d=>{const r=log[d];const exs=r.exs||[];const vol=exs.reduce((a,e)=>a+(isStrength(e.name)?e.sets.reduce((b,s)=>b+(s.w||0)*(s.r||0),0):0),0);
@@ -289,8 +290,8 @@ function showMonth(m){$("months").dataset.cur=m;
   const lastAll={};Object.keys(log).sort().forEach(d=>{const p=(log[d]||{}).part;if(p)lastAll[p]=d});
   const stale=Object.entries(lastAll).map(([p,d])=>[p,Math.round((Date.now()-new Date(d+"T12:00:00"))/86400000)]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([p,n])=>`${p} ${n<=0?"今天":n+" 天前"}`).join(" · ");
   $("reviewBody").innerHTML=`<div class="stats"><div class="stat"><div class="v">${days.length}<small> 天</small></div><div class="l">打卡天数</div></div><div class="stat"><div class="v">${ts}<small> 组</small></div><div class="l">总组数</div></div><div class="stat"><div class="v">${(tv/1000).toFixed(1)}<small> 吨</small></div><div class="l">总容量</div></div><div class="stat"><div class="v">${Object.keys(eb).length}<small> 个</small></div><div class="l">练过动作</div></div></div>
-  <div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">训练日历</div><div class="cal">${cal}</div><div style="font-size:11.5px;color:var(--dim);margin-top:8px">格子越深＝当天总容量越大</div></div>
-  <div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">部位分布</div>${pb||'<div class="hint">无</div>'}<div style="font-size:11.5px;color:var(--dim);margin-top:8px">⏳ 最久没练：${stale||"-"}</div></div>
+  <div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">训练日历</div><div class="cal">${cal}</div><div style="font-size:12px;color:var(--dim);margin-top:8px">格子越深＝当天总容量越大</div></div>
+  <div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">部位分布</div>${pb||'<div class="hint">无</div>'}<div style="font-size:12px;color:var(--dim);margin-top:8px">⏳ 最久没练：${stale||"-"}</div></div>
   <div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">各动作最好成绩</div>${br||'<div class="hint">无</div>'}</div>`;}
 function exportData(){const b=new Blob([JSON.stringify(log,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="训练打卡备份_"+new Date().toISOString().slice(0,10)+".json";a.click();toast("已导出");}
 function importData(inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=e=>{try{const d=JSON.parse(e.target.result);if(confirm("合并导入，同日期覆盖，确定？")){Object.assign(log,d);persist();renderRecent();toast("✅ 导入成功");}}catch(x){toast("格式不对")}};rd.readAsText(f);}
