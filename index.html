@@ -43,6 +43,10 @@ textarea{height:auto;padding:8px 10px;min-height:44px}
 .imgtoggle{background:transparent;border:1px dashed var(--line);color:var(--acc);border-radius:8px;padding:8px;font-size:12.5px;font-weight:700;cursor:pointer;width:100%;margin-top:8px}
 .addex{color:var(--ok);margin-top:12px}
 .save{background:var(--acc);color:#fff;border:none;border-radius:10px;padding:14px;font-weight:700;font-size:15px;cursor:pointer;width:100%;margin-top:6px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .c{aspect-ratio:1;border-radius:5px;background:#12151c;display:flex;align-items:center;justify-content:center;font-size:10.5px;color:var(--dim)}
+.cal .c.h{background:transparent}
+.cal .c.on{color:#fff}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ok);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;z-index:99}
 .toast.show{opacity:1}
 .rec{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px}
@@ -89,6 +93,10 @@ textarea{height:auto;padding:8px 10px;min-height:44px}
   <div style="display:flex;gap:8px;align-items:center"><select id="addg" style="flex:1;height:38px"></select><button class="addex" onclick="addBlank()">＋ 加一个动作</button></div>
   <div class="card" style="margin-top:12px"><label class="lab">运动健康数据（可选，填了会显示在记录里）</label><div style="display:flex;gap:8px"><input type="number" id="dur" placeholder="时长 min" style="flex:1;height:38px;text-align:center"><input type="number" id="cal" placeholder="卡路里" style="flex:1;height:38px;text-align:center"><input type="number" id="hr" placeholder="平均心率" style="flex:1;height:38px;text-align:center"></div></div><div class="card" style="margin-top:12px"><label class="lab">今日备注（有氧/状态等）</label><textarea id="note" placeholder="例：练后爬坡30min / 左肩有点响..."></textarea></div>
   <button class="save" onclick="saveDay()">💾 保存今天打卡</button>
+  <div class="card" style="margin-top:12px"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">⏱ 组间休息计时</div>
+    <div id="rtDisp" style="font-size:34px;font-weight:700;text-align:center;letter-spacing:1px;font-variant-numeric:tabular-nums;padding:4px 0">1:00</div>
+    <div class="tools" style="margin-top:0"><button onclick="rtSet(60)">60s</button><button onclick="rtSet(90)">90s</button><button onclick="rtSet(120)">120s</button><button id="rtBtn" onclick="rtToggle()">▶ 开始</button></div>
+  </div>
   <div style="margin-top:22px"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700;margin-bottom:10px">📜 训练记录（点开看每个动作明细）</div><div id="recent"></div></div>
   <div class="tools"><button onclick="exportData()">⬇️ 导出备份</button><button onclick="document.getElementById('imp').click()">⬆️ 导入恢复</button></div>
   <div class="card" style="margin-top:12px">
@@ -186,10 +194,26 @@ function collect(){const exs=[];
       if(w||(rr&&rr.value))sets.push({w:+w||0,r:+(rr?rr.value:0)||0,rir:+(ri?ri.value:0)||0});});
     if(name&&sets.length)exs.push({name,sets});});
   return exs;}
+let rtTotal=60,rtLeft=60,rtTimer=null;
+function rtDisp(){const e=$("rtDisp");if(!e)return;e.textContent=rtLeft<=0?"完成":`${Math.floor(rtLeft/60)}:${String(rtLeft%60).padStart(2,"0")}`;e.style.color=rtLeft<=0?"var(--ok)":""}
+function rtSet(n){rtTotal=n;rtLeft=n;clearInterval(rtTimer);rtTimer=null;const b=$("rtBtn");if(b)b.textContent="▶ 开始";rtDisp()}
+function rtToggle(){const b=$("rtBtn");if(rtTimer){clearInterval(rtTimer);rtTimer=null;b.textContent="▶ 继续";return}
+  if(rtLeft<=0)rtLeft=rtTotal;b.textContent="⏸ 暂停";
+  rtTimer=setInterval(()=>{rtLeft--;rtDisp();if(rtLeft<=0){clearInterval(rtTimer);rtTimer=null;b.textContent="▶ 开始";rtBeep();toast("⏱ 休息结束，下一组")}},1000)}
+function rtBeep(){try{const c=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.25,c.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.25);o.start(c.currentTime+t);o.stop(c.currentTime+t+.3)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+function prScan(d,exs){const prev={};
+  Object.keys(log).forEach(k=>{if(k===d)return;((log[k]||{}).exs||[]).forEach(e=>{if(!isStrength(e.name))return;const nm=normNm(e.name);const o=prev[nm]||(prev[nm]={w:0,sv:0});(e.sets||[]).forEach(s=>{if(!s.w)return;o.w=Math.max(o.w,s.w||0);o.sv=Math.max(o.sv,(s.w||0)*(s.r||0))})})});
+  const out=[];
+  exs.forEach(e=>{if(!isStrength(e.name))return;const p=prev[normNm(e.name)];if(!p||!p.w)return;
+    let bw=0,bsv=0;(e.sets||[]).forEach(s=>{bw=Math.max(bw,s.w||0);bsv=Math.max(bsv,(s.w||0)*(s.r||0))});
+    if(bw>p.w)out.push(`${e.name} 最大重量 ${bw}kg`);else if(bsv>p.sv)out.push(`${e.name} 单组容量 ${bsv}kg`)});
+  return out}
 function saveDay(){const d=$("date").value;if(!d){toast("先选日期");return}
   const exs=collect();if(!exs.length){toast("至少填一个动作");return}
   const old=log[d]||{};
-  log[d]={part:curPart,exs,note:$("note").value.trim(),dur:+$("dur").value||old.dur||null,cal:+$("cal").value||old.cal||null,hr:+$("hr").value||old.hr||null};persist();toast("✅ 已保存 "+d);renderRecent();cloudPush();}
+  const prs=prScan(d,exs);
+  log[d]={part:curPart,exs,note:$("note").value.trim(),dur:+$("dur").value||old.dur||null,cal:+$("cal").value||old.cal||null,hr:+$("hr").value||old.hr||null,prs:prs.length?prs:null};persist();
+  toast(prs.length?`🏆 ${prs.length} 个新 PR！已保存`:"✅ 已保存 "+d);renderRecent();cloudPush();}
 function normNm(s){return String(s).replace(/[*＊①②③④⑤⑥⑦⑧⑨⑩\s]/g,"").replace(/（/g,"(").replace(/）/g,")")}
 const ALIAS={"侧平举":["哑铃侧平举","站姿器械侧平举"],"绳索直臂下压":["直臂下压(绳索或直杆)"],"哑铃侧平举":["侧平举"],"站姿器械侧平举":["侧平举"],"直臂下压（绳索或直杆）":["绳索直臂下压"]};
 function lastOf(name){const ts=[name];if(ALIAS[name])ts.push(...ALIAS[name]);const nt=ts.map(normNm);
@@ -219,24 +243,29 @@ function renderProgress(){const ns=progNames();if(!ns.length){$("progBody").inne
   const pts=Object.keys(log).sort().map(d=>{const r=log[d];const e=((r||{}).exs||[]).find(x=>x.name===cur);if(!e)return null;
     const s=e.sets||[];if(!s.length)return null;
     const mw=Math.max(...s.map(x=>x.w||0));const vol=s.reduce((a,x)=>a+(x.w||0)*(x.r||0),0);
-    const L=s[s.length-1];return {d,mw,vol,r:L.r,rir:L.rir}}).filter(Boolean);
+    const e1=Math.max(...s.map(x=>(x.w||0)*(1+(x.r||0)/30)));
+    const L=s[s.length-1];return {d,mw,vol,e1,r:L.r,rir:L.rir}}).filter(Boolean);
   if(!pts.length){$("progBody").innerHTML='<div class="hint">该动作还没有记录</div>';return}
   const last=pts[pts.length-1];
-  $("progBody").innerHTML=`<div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">最大重量（kg）</div>
+  let pl="";if(pts.length>=3){let k=1;for(let i=pts.length-1;i>0;i--){if(pts[i].mw===pts[i-1].mw)k++;else break}
+    if(k>=3)pl=`<div class="card" style="border-left:3px solid #f5c542;margin-bottom:12px"><div class="lab" style="font-size:13.5px;color:#f5c542;font-weight:700">⚠️ 停滞提示</div><div style="font-size:12.5px;color:var(--muted);margin-top:4px">最大重量连续 ${k} 次都是 ${last.mw}kg。可以试试：每组次数 +1，或换到 ${last.mw+2.5}kg 做 8-10 次。</div></div>`}
+  $("progBody").innerHTML=pl+`<div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">最大重量（kg）</div>
     <div style="font-size:12.5px;color:var(--muted);margin-bottom:4px">最高 ${Math.max(...pts.map(p=>p.mw))}kg · 最近 ${last.mw}kg</div>${lineChart(pts,"mw","#5e6ad2")}
     <div style="font-size:11.5px;color:var(--dim);margin-top:4px">${pts[0].d.slice(5)} → ${last.d.slice(5)}（${pts.length} 次）</div></div>
     <div class="card" style="margin-top:12px"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">总训练量（kg）</div>
     <div style="font-size:12.5px;color:var(--muted);margin-bottom:4px">最高 ${Math.max(...pts.map(p=>p.vol))}kg · 最近 ${last.vol}kg</div>${lineChart(pts,"vol","#00A88E")}</div>
+    <div class="card" style="margin-top:12px"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">估算 1RM（Epley）</div>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:4px">最高 ${Math.max(...pts.map(p=>p.e1)).toFixed(1)}kg · 最近 ${last.e1.toFixed(1)}kg</div>${lineChart(pts,"e1","#f5c542")}
+    <div style="font-size:11.5px;color:var(--dim);margin-top:4px">重量×(1+次数/30)，看力量趋势用</div></div>
     <div class="card" style="margin-top:12px"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">最近一次</div>
     <div style="font-size:13px;color:var(--muted);margin-top:6px">${last.d} · ${last.mw}kg × ${last.r}${last.rir!=null?" · RIR"+last.rir:""}</div></div>`}
-
 function renderRecent(){const ds=Object.keys(log).sort().reverse();
   if(!ds.length){$("recent").innerHTML='<div class="hint">还没有打卡记录</div>';return}
   $("recent").innerHTML=ds.map(d=>{const r=log[d];const exs=r.exs||[];const vol=exs.reduce((a,e)=>a+(isStrength(e.name)?e.sets.reduce((b,s)=>b+(s.w||0)*(s.r||0),0):0),0);
     const sum=exs.length?exs.map(e=>e.name+" "+e.sets.length+"组").join(" · "):(r.note||"（无动作明细）");
     let detail="";
     if(exs.length){detail=exs.map(e=>{const ss=fmtSets(e);return `<div class="dline"><b>${e.name}</b><span>${ss}</span></div>`;}).join("");}
-    return `<div class="rec" onclick="this.querySelector('.rec-d').classList.toggle('show')"><div class="rec-h"><span><span class="chip">${r.part||'-'}</span>${d}</span><span class="d">${vol?vol.toLocaleString()+"kg":""} <span style="color:var(--acc)">▾</span></span></div><div class="rec-b">${sum}</div><div class="rec-d">${(r.dur||r.cal||r.hr)?`<div class="dline"><b>🏃 运动健康</b><span>${[r.dur?r.dur+" 分钟":null,r.cal?r.cal+" kcal":null,r.hr?"平均心率 "+r.hr:null].filter(Boolean).join(" · ")}</span></div>`:""}${detail||'<div class="dline">（无动作明细）</div>'}${r.note?'<div class="dnote">📝 '+r.note+'</div>':''}</div></div>`;}).join("");}
+    return `<div class="rec" onclick="this.querySelector('.rec-d').classList.toggle('show')"><div class="rec-h"><span><span class="chip">${r.part||'-'}</span>${d}</span><span class="d">${vol?vol.toLocaleString()+"kg":""} <span style="color:var(--acc)">▾</span></span></div><div class="rec-b">${sum}</div><div class="rec-d">${(r.prs&&r.prs.length)?`<div class="dline"><b style="color:#f5c542">🏆 PR</b><span>${r.prs.join(" · ")}</span></div>`:""}${(r.dur||r.cal||r.hr)?`<div class="dline"><b>🏃 运动健康</b><span>${[r.dur?r.dur+" 分钟":null,r.cal?r.cal+" kcal":null,r.hr?"平均心率 "+r.hr:null].filter(Boolean).join(" · ")}</span></div>`:""}${detail||'<div class="dline">（无动作明细）</div>'}${r.note?'<div class="dnote">📝 '+r.note+'</div>':''}</div></div>`;}).join("");}
 function allMonths(){const s=new Set(Object.keys(log).map(d=>d.slice(0,7)));return [...s].sort().reverse();}
 function renderMonths(){const ms=allMonths();if(!ms.length){$("months").innerHTML="";$("reviewBody").innerHTML='<div class="hint">还没有数据</div>';return}
   const cur=$("months").dataset.cur||ms[0];$("months").dataset.cur=cur;
@@ -245,12 +274,23 @@ function showMonth(m){$("months").dataset.cur=m;
   document.querySelectorAll(".mbtn").forEach(b=>b.classList.toggle("on",b.textContent.includes(m.slice(5))&&b.textContent.includes(m.slice(0,4))));
   const days=Object.keys(log).filter(d=>d.startsWith(m)).sort();
   if(!days.length){$("reviewBody").innerHTML='<div class="hint">该月无记录</div>';return}
-  let ts=0,tv=0,pc={};const eb={};
-  days.forEach(d=>{const r=log[d];if(r.part)pc[r.part]=(pc[r.part]||0)+1;(r.exs||[]).forEach(e=>{ts+=e.sets.length;if(isStrength(e.name))e.sets.forEach(s=>{tv+=s.w*s.r;const k=e.name;if(!eb[k]||s.w>eb[k].w)eb[k]={w:s.w,r:s.r};});});});
-  const pb=Object.entries(pc).map(([p,c])=>`<div class="mini"><span class="nm">${p}</span><div class="track"><div class="fill" style="width:${Math.round(c/days.length*100)}%"></div></div><span class="ct">${c}次</span></div>`).join("");
+  let ts=0,tv=0,pc={};const eb={},volByDay={},pdays={};
+  days.forEach(d=>{const r=log[d];if(r.part){pc[r.part]=(pc[r.part]||0)+1;(pdays[r.part]=pdays[r.part]||[]).push(d)}
+    let v=0;(r.exs||[]).forEach(e=>{ts+=e.sets.length;if(isStrength(e.name))e.sets.forEach(s=>{tv+=s.w*s.r;v+=(s.w||0)*(s.r||0);const k=e.name;if(!eb[k]||s.w>eb[k].w)eb[k]={w:s.w,r:s.r};});});volByDay[d]=v;});
+  const gapOf=a=>{if(!a||a.length<2)return null;let g=0;for(let i=1;i<a.length;i++)g+=(new Date(a[i])-new Date(a[i-1]))/86400000;return (g/(a.length-1)).toFixed(1)};
+  const pb=Object.entries(pc).map(([p,c])=>{const g=gapOf(pdays[p]);return `<div class="mini"><span class="nm">${p}</span><div class="track"><div class="fill" style="width:${Math.round(c/days.length*100)}%"></div></div><span class="ct">${c}次${g?" · 隔"+g+"天":""}</span></div>`}).join("");
   const br=Object.entries(eb).sort((a,b)=>b[1].w-a[1].w).slice(0,14).map(([n,b])=>`<div class="mini"><span class="nm">${n}</span><span style="flex:1;color:var(--muted);font-size:12px">最好 ${b.w}kg×${b.r}</span></div>`).join("");
+  const mx=Math.max(1,...Object.values(volByDay));
+  const [yy,mm]=m.split("-").map(Number);const off=(new Date(yy,mm-1,1).getDay()+6)%7;const dim=new Date(yy,mm,0).getDate();
+  let cal="一二三四五六日".split("").map(x=>`<div class="c h">${x}</div>`).join("");
+  for(let i=0;i<off;i++)cal+='<div class="c"></div>';
+  for(let dd=1;dd<=dim;dd++){const ds=m+"-"+String(dd).padStart(2,"0");const v=volByDay[ds]||0;
+    cal+=`<div class="c${v?" on":""}" style="${v?`background:rgba(94,106,210,${(0.25+0.75*v/mx).toFixed(2)})`:""}">${dd}</div>`}
+  const lastAll={};Object.keys(log).sort().forEach(d=>{const p=(log[d]||{}).part;if(p)lastAll[p]=d});
+  const stale=Object.entries(lastAll).map(([p,d])=>[p,Math.round((Date.now()-new Date(d+"T12:00:00"))/86400000)]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([p,n])=>`${p} ${n<=0?"今天":n+" 天前"}`).join(" · ");
   $("reviewBody").innerHTML=`<div class="stats"><div class="stat"><div class="v">${days.length}<small> 天</small></div><div class="l">打卡天数</div></div><div class="stat"><div class="v">${ts}<small> 组</small></div><div class="l">总组数</div></div><div class="stat"><div class="v">${(tv/1000).toFixed(1)}<small> 吨</small></div><div class="l">总容量</div></div><div class="stat"><div class="v">${Object.keys(eb).length}<small> 个</small></div><div class="l">练过动作</div></div></div>
-  <div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">部位分布</div>${pb||'<div class="hint">无</div>'}</div>
+  <div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">训练日历</div><div class="cal">${cal}</div><div style="font-size:11.5px;color:var(--dim);margin-top:8px">格子越深＝当天总容量越大</div></div>
+  <div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">部位分布</div>${pb||'<div class="hint">无</div>'}<div style="font-size:11.5px;color:var(--dim);margin-top:8px">⏳ 最久没练：${stale||"-"}</div></div>
   <div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">各动作最好成绩</div>${br||'<div class="hint">无</div>'}</div>`;}
 function exportData(){const b=new Blob([JSON.stringify(log,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="训练打卡备份_"+new Date().toISOString().slice(0,10)+".json";a.click();toast("已导出");}
 function importData(inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=e=>{try{const d=JSON.parse(e.target.result);if(confirm("合并导入，同日期覆盖，确定？")){Object.assign(log,d);persist();renderRecent();toast("✅ 导入成功");}}catch(x){toast("格式不对")}};rd.readAsText(f);}
