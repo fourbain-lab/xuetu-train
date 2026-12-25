@@ -24,6 +24,18 @@ textarea{height:auto;padding:8px 10px;min-height:44px}
 .pbtn{flex:1;text-align:center;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--card2);font-weight:700;font-size:14px;color:var(--muted);cursor:pointer}
 .pbtn.on{background:rgba(94,106,210,.2);border-color:var(--acc);color:#aab2ff}
 .tip{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;display:none;align-items:flex-end}
+.sheet.show{display:flex}
+body.libopen .fab{display:none}
+.sh-panel{width:100%;max-height:84vh;background:var(--card);border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.sh-h{display:flex;gap:8px;align-items:center;padding:12px;border-bottom:1px solid var(--line)}
+.sh-h input{flex:1;height:36px}
+.sh-x{background:transparent;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:6px 4px}
+.sh-b{overflow-y:auto;padding:2px 14px 20px;scrollbar-width:none}
+.sh-b::-webkit-scrollbar{display:none}
+.lb-g{font-size:11px;color:var(--dim);font-weight:700;margin:14px 0 4px;letter-spacing:.6px}
+.lb-i{padding:11px 2px;font-size:14px;border-bottom:1px solid var(--line);cursor:pointer}
+.lb-i:active{background:rgba(94,106,210,.18)}
 .mini-btn{background:var(--acc);border:none;color:#fff;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;margin-left:8px}
 .mini-btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
 .ex{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
@@ -176,7 +188,7 @@ button.idx{background:none;border:1px solid var(--line);border-radius:50%;width:
     <div class="tip" id="tip"></div>
   </div>
   <div id="exlist"></div>
-  <div style="display:flex;gap:8px;align-items:center"><select id="addg" style="flex:1;height:38px"></select><button class="addex" onclick="addBlank()"><svg class="ic"><use href="#i-plus"/></svg> 加一个动作</button></div>
+  <button class="addex" style="width:100%" onclick="openLib()"><svg class="ic"><use href="#i-plus"/></svg> 加一个动作</button>
   <div class="card" style="margin-top:12px"><label class="lab">运动健康数据（可选，填了会显示在记录里）</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="number" id="dur" placeholder="时长 min" style="height:38px;text-align:center"><input type="number" id="cal" placeholder="卡路里" style="height:38px;text-align:center"><input type="number" id="hr" placeholder="平均心率" style="height:38px;text-align:center"><input type="number" id="bw" placeholder="体重 kg" style="height:38px;text-align:center"></div></div><div class="card" style="margin-top:12px"><label class="lab">今日备注（有氧/状态等）</label><textarea id="note" placeholder="例：练后爬坡30min / 左肩有点响..."></textarea></div>
   <div class="card" style="margin-top:12px"><label class="lab">训练体感（可选）</label>
   <div class="feel">
@@ -237,7 +249,6 @@ function renderParts(){
 }
 function pickPart(p){
   curPart=p;renderParts();buildLib(p);$("exlist").innerHTML="";
-  if($("addg"))$("addg").innerHTML=[...new Set((PLAN[p]||[]).map(a=>a.g))].map(g=>`<option>${g}</option>`).join("");
   const arr=PLAN[p]||[];arr.forEach(a=>addEx(a));
   $("tip").textContent=`已带出「${p}」计划 ${arr.length} 个动作 · 可在下拉里换成同肌群其他动作`;
 }
@@ -298,7 +309,18 @@ function applySkip(idx){const ex=$("ex"+idx);const on=$("sel"+idx).value===SKIP;
   ex.style.opacity=on?".45":"";renderImg(idx,on?"":$("sel"+idx).value)}
 function onSel(idx){applySkip(idx);refreshPh(idx)}
 function renderImg(idx,name){const a=LIBMAP[name];$("im"+idx).innerHTML=a?`<div class="imgbox"><img loading="lazy" src="assets/videos/${a.k}.gif"><div class="il">动图示范</div></div><div class="imgbox"><img loading="lazy" src="assets/muscle/${a.k}.png"><div class="il">重点肌肉</div></div>`:"";}
-function addBlank(){const arr=PLAN[curPart]||[];const g=$("addg").value;const slot=arr.find(a=>a.g===g);addEx({g:g,n:slot?slot.n:null,sets:null})}
+function openLib(){const sh=$("libSheet");if(!sh)return;sh.classList.add("show");$("libQ").value="";renderLib("");document.body.style.overflow="hidden";document.body.classList.add("libopen")}
+function closeLib(){const sh=$("libSheet");if(sh)sh.classList.remove("show");document.body.style.overflow="";document.body.classList.remove("libopen")}
+function pickLib(n){const a=LIBMAP[n];addEx({g:(a&&a.g?a.g[0]:"其他"),n:n,sets:null});closeLib();toast("已添加 "+n)}
+function renderLib(q){const k=(q||"").trim().toLowerCase();
+  const order=["热身","胸","背","肩","腿","手臂","核心","有氧","拉伸"];const gp={};order.forEach(x=>gp[x]=[]);
+  ALL.forEach(a=>{if(k&&a.n.toLowerCase().indexOf(k)<0)return;const kd=kindOf(a.n);let g="其他";
+    if(kd==="warm")g="热身";else if(kd==="cardio")g="有氧";else if(kd==="stretch")g="拉伸";
+    else{const p=a.p||"其他";g=(order.indexOf(p)>=0)?p:"其他"}
+    (gp[g]=gp[g]||[]).push(a)});
+  const LBL={"热身":"热身 · 弹力带"};
+  const html=order.filter(t=>gp[t]&&gp[t].length).map(t=>`<div class="lb-g">${LBL[t]||t}</div>`+gp[t].map(a=>`<div class="lb-i" onclick="pickLib(this.dataset.n)" data-n="${a.n}">${a.n}</div>`).join("")).join("");
+  $("libBody").innerHTML=html||'<div class="hint">没找到这个动作</div>'}
 function addSet(idx){const c=$("sets"+idx);const n=c.querySelectorAll(".setrow").length;const ex=c.closest(".ex");const nm=ex.querySelector("select").value;const L=lastOf(nm);const ls=(L&&L.ex&&L.ex.sets)||[];
   c.insertAdjacentHTML("beforeend",setRow(n+1,null,null,null,JSON.parse(ex.dataset.lab),ls[n]?[ls[n].w,ls[n].r]:null));refreshPh(idx)}
 function addSetCopy(idx){const c=$("sets"+idx);const rows=c.querySelectorAll(".setrow");const last=rows[rows.length-1];if(!last)return;
@@ -544,4 +566,5 @@ cloudPull();
 if("serviceWorker" in navigator){const hadSW=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadSW)toast("有新版本，刷新页面即可更新")});
   window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
-</script></body></html>
+</script><div class="sheet" id="libSheet" onclick="if(event.target===this)closeLib()"><div class="sh-panel"><div class="sh-h"><input id="libQ" placeholder="搜动作名，或直接往下翻" autocomplete="off" oninput="renderLib(this.value)"><button class="sh-x" onclick="closeLib()">关闭</button></div><div class="sh-b" id="libBody"></div></div></div>
+</body></html>
