@@ -222,7 +222,7 @@ button.idx{background:none;border:1px solid var(--line);border-radius:50%;width:
 <div class="rtpanel" id="rtpanel">
   <div class="rth"><span>组间休息</span><button class="rtx" onclick="toggleRT()"><svg class="ic"><use href="#i-x"/></svg></button></div>
   <div id="rtDisp" style="font-size:26px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;padding:2px 0 8px">1:00</div>
-  <div class="tools" style="margin-top:0"><button onclick="rtSet(60)">60s</button><button onclick="rtSet(90)">90s</button><button onclick="rtSet(120)">120s</button></div>
+  <div class="tools" style="margin-top:0"><button onclick="rtSet(60)">60s</button><button onclick="rtSet(90)">90s</button><button onclick="rtAdd(30)">+30s</button></div>
   <div class="tools"><button id="rtBtn" onclick="rtToggle()"><svg class="ic"><use href="#i-play"/></svg> 开始</button><button onclick="rtReset()"><svg class="ic"><use href="#i-reset"/></svg> 重置</button></div>
 </div>
 <div class="toast" id="toast"></div>
@@ -396,6 +396,7 @@ function renderStreak(){const box=$("streakBox");if(!box)return;const ds=Object.
   box.innerHTML=`<div class="stats"><div class="stat"><div class="v">${wk}<small> / 6 天</small></div><div class="l">本周训练</div></div><div class="stat"><div class="v">${st}<small> 天</small></div><div class="l">连续打卡</div></div></div>`}
 function rtTick(){const L=rtLeftNow();if(rtRunning&&L<=0){rtRunning=false;rtLeft=0;clearInterval(rtTimer);rtTimer=null;const b=$("rtBtn");if(b)b.innerHTML=ic("play")+" 开始";rtDisp();rtBeep();toast(ic("timer")+" 休息结束，下一组");return}rtDisp()}
 function rtSet(n){rtTotal=n;rtLeft=n;rtEnd=0;rtRunning=false;clearInterval(rtTimer);rtTimer=null;const b=$("rtBtn");if(b)b.innerHTML=ic("play")+" 开始";rtDisp()}
+function rtAdd(s){const L=rtRunning?rtLeftNow():rtLeft;rtLeft=Math.max(0,L)+s;rtTotal=Math.max(rtTotal,rtLeft);if(rtRunning)rtEnd=Date.now()+rtLeft*1000;rtDisp()}
 function rtReset(){rtLeft=rtTotal;rtEnd=0;rtRunning=false;clearInterval(rtTimer);rtTimer=null;const b=$("rtBtn");if(b)b.innerHTML=ic("play")+" 开始";rtDisp()}
 function rtToggle(){const b=$("rtBtn");if(!b)return;
   if(rtRunning){rtLeft=rtLeftNow();rtRunning=false;clearInterval(rtTimer);rtTimer=null;b.innerHTML=ic("play")+" 继续";rtDisp();return}
