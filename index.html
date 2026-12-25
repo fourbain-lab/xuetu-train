@@ -50,11 +50,14 @@ button.idx{background:none;border:none;padding:0;font:inherit;cursor:pointer}
 .imgbox img{width:100%;border-radius:6px;display:block;min-height:60px}
 .imgbox .il{font-size:11px;color:var(--dim);margin-top:4px}
 .setrow{display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
-.setrow .idx{color:var(--dim);font-size:12px;width:24px;flex:none}
+.setrow .idx{color:var(--dim);font-size:12px;min-width:24px;flex:none;white-space:nowrap;text-align:left}
 .setrow input{height:36px;text-align:center;font-size:14px;padding:0 4px}
 .sl{color:var(--dim);font-size:11px;flex:none}
 .del{background:transparent;border:none;color:var(--red);font-size:14px;cursor:pointer;padding:6px 8px;min-width:28px;min-height:28px;flex:none}
+.addrow{display:flex;gap:8px;margin-top:8px}
+.addrow .addset{margin-top:0;flex:1;width:auto;min-width:0}
 .addset,.addex{background:#1d2537;border:1px solid var(--line);color:var(--acc);border-radius:8px;padding:9px 12px;font-weight:700;font-size:14px;cursor:pointer;width:100%;margin-top:8px}
+.addex{width:auto;flex:none;margin-top:0;padding:9px 14px}
 .imgtoggle{background:transparent;border:1px dashed var(--line);color:var(--acc);border-radius:8px;padding:8px;font-size:12px;font-weight:700;cursor:pointer;width:100%;margin-top:8px}
 .addex{color:var(--ok);margin-top:12px}
 .save{background:var(--acc);color:#fff;border:none;border-radius:10px;padding:14px;font-weight:700;font-size:14px;cursor:pointer;width:100%;margin-top:6px}
@@ -105,7 +108,8 @@ button.idx{background:none;border:none;padding:0;font:inherit;cursor:pointer}
 .prrow:last-child{border-bottom:none}
 .prrow .n{flex:1;color:var(--fg);line-height:1.35}
 .prrow .v{color:var(--acc);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
-.months{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px}
+.months{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.months::-webkit-scrollbar{display:none}
 .mbtn{padding:7px 14px;border:1px solid var(--line);border-radius:9px;background:var(--card2);color:var(--muted);font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
 .mbtn.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .hint{color:var(--dim);font-size:12px;text-align:center;padding:20px}
@@ -260,16 +264,16 @@ function addEx(a){
     <input class="exq" id="q${idx}" placeholder="搜索动作（输入可筛选上面的下拉）" oninput="filterSel(${idx},this.value)">
     <div class="ex-imgs" id="im${idx}"></div>
     <div id="sets${idx}">${sets.map((s,i)=>setRow(i+1,s[0],s[1],s[2],lab,_ls0[i]?[_ls0[i].w,_ls0[i].r]:null)).join("")}</div>
-    <button class="addset" onclick="addSet(${idx})"><svg class="ic"><use href="#i-plus"/></svg> 加一组</button><button class="addset" onclick="addSetCopy(${idx})"><svg class="ic"><use href="#i-plus"/></svg> 复制上一组</button>`;
+    <div class="addrow"><button class="addset" onclick="addSet(${idx})"><svg class="ic"><use href="#i-plus"/></svg> 加一组</button><button class="addset" onclick="addSetCopy(${idx})"><svg class="ic"><use href="#i-plus"/></svg> 复制上一组</button></div>`;
   $("exlist").appendChild(div);
   const noadd=lab[4]==="有氧";div.dataset.noadd=noadd?"1":"";
-  if(noadd)div.querySelector(".addset").style.display="none";
+  if(noadd){const ar=div.querySelector(".addrow");if(ar)ar.style.display="none"}
   applySkip(idx);
 }
 function applySkip(idx){const ex=$("ex"+idx);const on=$("sel"+idx).value===SKIP;
   ["im","sets"].forEach(p=>{const e=$(p+idx);if(e)e.style.display=on?"none":""});
   ex.querySelector(".imgtoggle").style.display=on?"none":"";
-  if(!ex.dataset.noadd)ex.querySelector(".addset").style.display=on?"none":"";
+  if(!ex.dataset.noadd){const ar=ex.querySelector(".addrow");if(ar)ar.style.display=on?"none":""}
   ex.style.opacity=on?".45":"";renderImg(idx,on?"":$("sel"+idx).value)}
 function onSel(idx){applySkip(idx);refreshPh(idx)}
 function renderImg(idx,name){const a=LIBMAP[name];$("im"+idx).innerHTML=a?`<div class="imgbox"><img loading="lazy" src="assets/videos/${a.k}.gif"><div class="il">动图示范</div></div><div class="imgbox"><img loading="lazy" src="assets/muscle/${a.k}.png"><div class="il">重点肌肉</div></div>`:"";}
