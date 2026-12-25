@@ -37,6 +37,14 @@ button.idx{background:none;border:none;padding:0;font:inherit;cursor:pointer}
 .fb{background:var(--card2);border:none;color:var(--muted);font-size:12px;padding:6px 10px;border-radius:8px;cursor:pointer}
 .fb.on{background:var(--acc);color:#fff}
 .rtauto{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:8px}
+.cb{position:relative;flex:1;min-width:0}
+.cbi{width:100%;height:38px;font-size:14px}
+.cbl{position:absolute;left:0;right:0;top:42px;max-height:230px;overflow-y:auto;background:var(--card2);border-radius:10px;z-index:80;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.cbl.show{display:block}
+.cbs{width:calc(100% - 12px);height:34px;margin:6px;font-size:13px}
+.cbo{padding:10px 12px;font-size:13px;cursor:pointer}
+.cbo.on{color:var(--acc);font-weight:700}
+.cbo:active{background:rgba(94,106,210,.25)}
 .sug{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:13px;cursor:pointer}
 .sugd{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none}
 .sug b{font-weight:700;color:var(--fg)}
@@ -246,11 +254,20 @@ function setRow(n,w,r,rir,lab,ph){lab=lab||["重量","kg×","次数",true,"R"];
   <button class="del" onclick="this.parentNode.remove()"><svg class="ic"><use href="#i-x"/></svg></button></div>`;}
 let _cnt=null;
 function exCount(){if(_cnt)return _cnt;const c={};Object.values(log).forEach(r=>((r.exs)||[]).forEach(e=>{c[e.name]=(c[e.name]||0)+1}));_cnt=c;return c}
-function filterSel(idx,q){const ex=$("ex"+idx),sel=$("sel"+idx),cur=sel.value,g=ex.dataset.g||"";
+let cbCache={};
+function cbRender(idx,q){const ex=$("ex"+idx),sel=$("sel"+idx);const g=ex.dataset.g||"";
   let names=ALL.filter(x=>x.g.includes(g)).map(x=>x.n);
   if(q){const k=q.trim().toLowerCase();names=names.filter(n=>n.toLowerCase().includes(k))}
+  const cur=sel.value;
   if(cur!==SKIP&&!names.includes(cur))names.unshift(cur);
-  sel.innerHTML=names.map(n=>`<option ${n===cur?"selected":""}>${n}</option>`).join("")+`<option ${cur===SKIP?"selected":""}>${SKIP}</option>`}
+  const all=names.concat([SKIP]);cbCache[idx]=all;
+  const box=$("cbw"+idx);if(!box)return;
+  box.innerHTML=all.map((n,i)=>`<div class="cbo ${n===cur?'on':''}" onmousedown="event.preventDefault();cbPick(${idx},${i})">${n}</div>`).join("");
+  const l=$("cbl"+idx);if(l)l.classList.add("show")}
+function cbOpen(idx){document.querySelectorAll(".cbl.show").forEach(x=>x.classList.remove("show"));const s=$("cbs"+idx);if(s)s.value="";cbRender(idx,"")}
+function cbFilter(idx,q){cbRender(idx,q)}
+function cbPick(idx,i){const n=(cbCache[idx]||[])[i];if(n==null)return;const sel=$("sel"+idx);sel.value=n;const inp=$("cbi"+idx);if(inp)inp.value=(n===SKIP?"":n);const box=$("cbl"+idx);if(box)box.classList.remove("show");onSel(idx)}
+function cbBlur(idx){setTimeout(()=>{const box=$("cbl"+idx);if(!box)return;if(box.contains(document.activeElement))return;box.classList.remove("show")},200)}
 function addEx(a){
   const idx=exSeq++;const div=document.createElement("div");div.className="ex";div.id="ex"+idx;
   const g=(a&&a.g)?String(a.g):"";
@@ -259,9 +276,9 @@ function addEx(a){
   const lab=labOf(g);div.dataset.lab=JSON.stringify(lab);div.dataset.g=g;
   const rs=(a&&a.restore)?{sets:a.sets,note:""}:recSets(a);const sets=(rs.sets&&rs.sets.length)?rs.sets:[[null,null,null]];
   const _L0=lastOf(cur);const _ls0=(_L0&&_L0.ex&&_L0.ex.sets)||[];
-  div.innerHTML=`<div style="font-size:12px;color:var(--muted);margin:2px 0 6px">${ic("target")} ${g}${rs.note?` <span style="color:var(--acc)">· ${rs.note}</span>`:""}</div><div class="ex-h"><select id="sel${idx}" onchange="onSel(${idx})" style="flex:1;height:38px">${names.map(n=>`<option ${n===cur?'selected':''}>${n}</option>`).join("")}<option ${cur===SKIP?'selected':''}>${SKIP}</option></select><button class="del" onclick="this.closest('.ex').remove()"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  div.innerHTML=`<div style="font-size:12px;color:var(--muted);margin:2px 0 6px">${ic("target")} ${g}${rs.note?` <span style="color:var(--acc)">· ${rs.note}</span>`:""}</div><div class="ex-h"><div class="cb"><input class="cbi" id="cbi${idx}" value="${cur===SKIP?'':cur}" placeholder="选动作…" readonly autocomplete="off" onfocus="cbOpen(${idx})" onblur="cbBlur(${idx})"><div class="cbl" id="cbl${idx}"><input class="cbs" id="cbs${idx}" placeholder="搜动作…" autocomplete="off" oninput="cbFilter(${idx},this.value)"><div id="cbw${idx}"></div></div></div><select id="sel${idx}" onchange="onSel(${idx})" style="display:none">${names.map(n=>`<option ${n===cur?'selected':''}>${n}</option>`).join("")}<option ${cur===SKIP?'selected':''}>${SKIP}</option></select><button class="del" onclick="this.closest('.ex').remove()"><svg class="ic"><use href="#i-x"/></svg></button></div>
     <button class="imgtoggle" onclick="$('im${idx}').classList.toggle('show')"><svg class="ic"><use href="#i-image"/></svg> 看动图 / 肌肉图</button>
-    <input class="exq" id="q${idx}" placeholder="搜索动作（输入可筛选上面的下拉）" oninput="filterSel(${idx},this.value)">
+    
     <div class="ex-imgs" id="im${idx}"></div>
     <div id="sets${idx}">${sets.map((s,i)=>setRow(i+1,s[0],s[1],s[2],lab,_ls0[i]?[_ls0[i].w,_ls0[i].r]:null)).join("")}</div>
     <div class="addrow"><button class="addset" onclick="addSet(${idx})"><svg class="ic"><use href="#i-plus"/></svg> 加一组</button><button class="addset" onclick="addSetCopy(${idx})"><svg class="ic"><use href="#i-plus"/></svg> 复制上一组</button></div>`;
