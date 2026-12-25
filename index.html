@@ -194,7 +194,7 @@ button.idx{background:none;border:1px solid var(--line);border-radius:50%;width:
   </div>
   <div id="exlist"></div>
   <button class="addex" style="width:100%" onclick="openLib()"><svg class="ic"><use href="#i-plus"/></svg> 加一个动作</button>
-  <div class="card" style="margin-top:12px"><label class="lab">运动健康数据（可选，填了会显示在记录里）</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="number" id="dur" placeholder="时长 min" style="height:38px;text-align:center"><input type="number" id="cal" placeholder="卡路里" style="height:38px;text-align:center"><input type="number" id="hr" placeholder="平均心率" style="height:38px;text-align:center"><input type="number" id="bw" placeholder="体重 kg" style="height:38px;text-align:center"></div></div><div class="card" style="margin-top:12px"><label class="lab">今日备注（有氧/状态等）</label><textarea id="note" placeholder="例：练后爬坡30min / 左肩有点响..."></textarea></div>
+  <div class="card" style="margin-top:12px"><label class="lab">体重（可选）</label><input type="number" id="bw" placeholder="kg" style="height:38px;width:100%;text-align:center"></div><div class="card" style="margin-top:12px"><label class="lab">今日备注（有氧/状态等）</label><textarea id="note" placeholder="例：练后爬坡30min / 左肩有点响..."></textarea></div>
   <div class="card" style="margin-top:12px"><label class="lab">训练体感（可选）</label>
   <div class="feel">
     <div class="fg"><span>难度</span><button class="fb" data-f="diff" data-v="1" onclick="pickFeel(this)">轻松</button><button class="fb" data-f="diff" data-v="2" onclick="pickFeel(this)">适中</button><button class="fb" data-f="diff" data-v="3" onclick="pickFeel(this)">吃力</button></div>
@@ -256,7 +256,7 @@ function loadDay(ds){const r=log[ds];if(!r){toast("这天没有记录");return}
   if(has&&$("date").value!==ds){if(!confirm("载入 "+ds+" 的记录会替换当前表单内容，继续？"))return}
   $("date").value=ds;curPart=r.part||curPart;renderParts();buildLib(curPart);$("exlist").innerHTML="";
   (r.exs||[]).forEach(e=>{const a=LIBMAP[e.name]||LIBMAP[canon(e.name)];addEx({g:(a?a.g[0]:(e.g||"其他")),n:e.name,sets:e.sets,restore:true})});
-  ["note","dur","cal","hr","bw"].forEach(k=>{if(r[k]!=null&&r[k]!=="")$(k).value=r[k]});
+  ["note","bw"].forEach(k=>{if(r[k]!=null&&r[k]!=="")$(k).value=r[k]});
   if(r.feel)setFeel(r.feel);
   const tb=document.querySelector('.tab[data-p=daka]');if(tb)tb.click();
   window.scrollTo({top:0,behavior:"smooth"});toast("已载入 "+ds+" 的记录，改完再点保存")}
@@ -367,14 +367,14 @@ function draftData(){const exs=[];document.querySelectorAll("#exlist .ex").forEa
   ex.querySelectorAll(".setrow").forEach(r=>{const w=r.querySelector('[data-t="w"]').value,rr=r.querySelector('[data-t="r"]'),ri=r.querySelector('[data-t="rir"]');
     if(w||(rr&&rr.value))sets.push([+w||0,+(rr?rr.value:0)||0,+(ri?ri.value:0)||0])});
   exs.push({g:ex.dataset.g||"",n:name,sets})});
-  return {date:$("date").value,part:curPart,note:$("note").value,dur:$("dur").value,cal:$("cal").value,hr:$("hr").value,bw:$("bw").value,exs,feel:getFeel(),ts:Date.now()}}
+  return {date:$("date").value,part:curPart,note:$("note").value,bw:$("bw").value,exs,feel:getFeel(),ts:Date.now()}}
 function saveDraft(){try{const d=draftData();if(!d.exs.length&&!d.note)return;localStorage.setItem("xuetu_draft",JSON.stringify(d))}catch(e){}}
 function scheduleDraft(){clearTimeout(draftT);draftT=setTimeout(saveDraft,500)}
 function clearDraft(){try{localStorage.removeItem("xuetu_draft")}catch(e){}}
 function todayStr(){const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0")}
 function applyDraftData(d){if(d.date)$("date").value=d.date;curPart=d.part||curPart;renderParts();buildLib(curPart);$("exlist").innerHTML="";
   d.exs.forEach(e=>{const a=LIBMAP[e.n];addEx({g:(a?a.g[0]:e.g),n:e.n,sets:e.sets,restore:true})});
-  ["note","dur","cal","hr","bw"].forEach(k=>{if(d[k])$(k).value=d[k]});if(d.feel)setFeel(d.feel)}
+  ["note","bw"].forEach(k=>{if(d[k])$(k).value=d[k]});if(d.feel)setFeel(d.feel)}
 function applyDraft(){const d=window._draft;if(!d)return;applyDraftData(d);window._draft=null;const t=$("draftTip");if(t)t.style.display="none";toast(ic("save")+" 已恢复 "+d.date+" 的内容")}
 function dropDraft(){clearDraft();window._draft=null;const t=$("draftTip");if(t)t.style.display="none";toast("已丢弃")}
 function restoreDraft(){try{const d=JSON.parse(localStorage.getItem("xuetu_draft")||"null");if(!d||!d.exs||!d.exs.length)return false;
@@ -416,7 +416,7 @@ function saveDay(){const d=$("date").value;if(!d){toast("先选日期");return}
   const exs=collect();if(!exs.length){toast("至少填一个动作");return}
   const old=log[d]||{};
   const prs=prScan(d,exs);
-  log[d]={part:curPart,exs,note:$("note").value.trim(),dur:+$("dur").value||old.dur||null,cal:+$("cal").value||old.cal||null,hr:+$("hr").value||old.hr||null,bw:+$("bw").value||old.bw||null,prs:prs.length?prs:null,feel:getFeel()||old.feel||null};persist();
+  log[d]={part:curPart,exs,note:$("note").value.trim(),bw:+$("bw").value||old.bw||null,prs:prs.length?prs:null,feel:getFeel()||old.feel||null};persist();
   toast(prs.length?`${ic("trophy")} ${prs.length} 个新 PR！已保存`:`${ic("save")} 已保存 `+d);renderRecent();renderStreak();clearDraft();cloudPush();}
 const CANON={"面拉":"绳索面拉","坐姿器械腿屈伸":"坐姿腿屈伸","卧姿器械腿弯举":"卧姿腿弯举","蝴蝶机夹胸":"蝴蝶机夹胸·中缝","蝴蝶机夹胸(中缝)":"蝴蝶机夹胸·中缝","蝴蝶机夹胸（中缝）":"蝴蝶机夹胸·中缝","Pendulum蹲(偏高脚位)":"钟摆深蹲（偏高脚位）","钟摆深蹲(偏高脚位)":"钟摆深蹲（偏高脚位）","V把窄距下拉·下沿":"V把窄距下拉","单臂ISO高位下拉":"单臂高位下拉","蝴蝶机下斜夹胸":"坐姿下斜夹胸","上斜推胸机":"上斜器械推胸","侧平举(站姿器械杠杆)":"站姿器械侧平举",
 "绳索直臂下压":"直臂下压（绳索或直杆）","直臂下压":"直臂下压（绳索或直杆）","绳索直臂下压(直杆)":"直臂下压（绳索或直杆）","高位直杆下压":"直臂下压（绳索或直杆）",
@@ -500,7 +500,7 @@ function recHtml(d){const r=log[d];const exs=r.exs||[];const vol=exs.reduce((a,e
   const sum=exs.length?exs.map(e=>e.name+" "+e.sets.length+"组").join(" · "):(r.note||"（无动作明细）");
   let detail="";
   if(exs.length){detail=exs.map(e=>{const ss=fmtSets(e);return `<div class="dline"><b>${e.name}</b><span>${ss}</span></div>`;}).join("");}
-  return `<div class="rec" onclick="this.querySelector('.rec-d').classList.toggle('show')"><div class="rec-h"><span><span class="chip">${r.part||'-'}</span>${d}</span><span class="d">${vol?vol.toLocaleString()+"kg":""} <span style="color:var(--acc)">${ic("chevron")}</span></span></div><div class="rec-b">${sum}</div><div class="rec-d">${(r.prs&&r.prs.length)?`<div class="dline"><b style="color:#f5c542">${ic("trophy")} PR</b><span>${r.prs.join(" · ")}</span></div>`:""}${(r.dur||r.cal||r.hr)?`<div class="dline"><b>${ic("activity")} 运动健康</b><span>${[r.dur?r.dur+" 分钟":null,r.cal?r.cal+" kcal":null,r.hr?"平均心率 "+r.hr:null,r.bw?"体重 "+r.bw+"kg":null].filter(Boolean).join(" · ")}</span></div>`:""}${detail||'<div class="dline">（无动作明细）</div>'}${r.feel?`<div class="dline"><b>体感</b><span>${[r.feel.diff?"难度 "+({1:"轻松",2:"适中",3:"吃力"})[r.feel.diff]:null,r.feel.energy?"精力 "+({1:"差",2:"一般",3:"充沛"})[r.feel.energy]:null,r.feel.sore?"酸痛 "+({1:"无",2:"轻微",3:"明显"})[r.feel.sore]:null].filter(Boolean).join(" · ")}</span></div>`:""}${r.note?`<div class="dnote">${ic("pen")} ${r.note}</div>`:''}</div></div>`;}
+  return `<div class="rec" onclick="this.querySelector('.rec-d').classList.toggle('show')"><div class="rec-h"><span><span class="chip">${r.part||'-'}</span>${d}</span><span class="d">${vol?vol.toLocaleString()+"kg":""} <span style="color:var(--acc)">${ic("chevron")}</span></span></div><div class="rec-b">${sum}</div><div class="rec-d">${(r.prs&&r.prs.length)?`<div class="dline"><b style="color:#f5c542">${ic("trophy")} PR</b><span>${r.prs.join(" · ")}</span></div>`:""}${r.bw?`<div class="dline"><b>${ic("activity")} 体重</b><span>${r.bw} kg</span></div>`:""}${detail||'<div class="dline">（无动作明细）</div>'}${r.feel?`<div class="dline"><b>体感</b><span>${[r.feel.diff?"难度 "+({1:"轻松",2:"适中",3:"吃力"})[r.feel.diff]:null,r.feel.energy?"精力 "+({1:"差",2:"一般",3:"充沛"})[r.feel.energy]:null,r.feel.sore?"酸痛 "+({1:"无",2:"轻微",3:"明显"})[r.feel.sore]:null].filter(Boolean).join(" · ")}</span></div>`:""}${r.note?`<div class="dnote">${ic("pen")} ${r.note}</div>`:''}</div></div>`;}
 let openM=null;
 function toggleMonth(m){openM=(openM===m?"":m);renderRecent()}
 function renderRecent(){renderSuggest();const ds=Object.keys(log).sort().reverse();
