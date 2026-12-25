@@ -52,7 +52,6 @@ button.idx{background:none;border:1px solid var(--line);border-radius:50%;width:
 .fg>span{width:32px;flex:none}
 .fb{background:var(--card2);border:none;color:var(--muted);font-size:12px;padding:6px 10px;border-radius:8px;cursor:pointer}
 .fb.on{background:var(--acc);color:#fff}
-.rtauto{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:8px}
 .cb{position:relative;flex:1;min-width:0}
 .cbi{width:100%;height:38px;font-size:14px}
 .cbl{position:absolute;left:0;right:0;top:42px;max-height:300px;overflow-y:auto;background:#242c3e;border:1px solid #3c4862;border-radius:10px;z-index:120;display:none;box-shadow:0 14px 44px rgba(0,0,0,.75);scrollbar-width:none}
@@ -225,7 +224,6 @@ button.idx{background:none;border:1px solid var(--line);border-radius:50%;width:
   <div id="rtDisp" style="font-size:26px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;padding:2px 0 8px">1:00</div>
   <div class="tools" style="margin-top:0"><button onclick="rtSet(60)">60s</button><button onclick="rtSet(90)">90s</button><button onclick="rtSet(120)">120s</button></div>
   <div class="tools"><button id="rtBtn" onclick="rtToggle()"><svg class="ic"><use href="#i-play"/></svg> 开始</button><button onclick="rtReset()"><svg class="ic"><use href="#i-reset"/></svg> 重置</button></div>
-  <label class="rtauto"><input type="checkbox" id="autorest" onchange="setAutoRest(this.checked)"> 勾完一组自动开始计时</label>
 </div>
 <div class="toast" id="toast"></div>
 <script>
@@ -348,7 +346,7 @@ function refreshPh(idx){const ex=$("ex"+idx);const nm=ex.querySelector("select")
   ex.querySelectorAll(".setrow").forEach((r,i)=>{const a=r.querySelector('[data-t="w"]'),b=r.querySelector('[data-t="r"]');
     if(a)a.placeholder=(ls[i]&&ls[i].w!=null)?ls[i].w:(a.dataset.phw||a.placeholder);
     if(b)b.placeholder=(ls[i]&&ls[i].r!=null)?ls[i].r:(b.dataset.phr||b.placeholder)})}
-let autoRest=localStorage.getItem("xuetu_autorest")!=="0";
+let autoRest=true;
 function doneSet(b){const row=b.closest(".setrow");const on=row.classList.toggle("done");
   if(on&&autoRest){rtSet(60);rtToggle()}}
 function collect(){const exs=[];
@@ -413,7 +411,6 @@ function prScan(d,exs){const prev={};
 function pickFeel(b){const f=b.dataset.f;document.querySelectorAll('.fb[data-f="'+f+'"]').forEach(x=>x.classList.toggle("on",x===b))}
 function getFeel(){const o={};document.querySelectorAll(".fb.on").forEach(b=>o[b.dataset.f]=+b.dataset.v);return Object.keys(o).length?o:null}
 function setFeel(o){document.querySelectorAll(".fb").forEach(b=>b.classList.remove("on"));if(!o)return;Object.keys(o).forEach(k=>{const b=document.querySelector('.fb[data-f="'+k+'"][data-v="'+o[k]+'"]');if(b)b.classList.add("on")})}
-function setAutoRest(v){autoRest=!!v;try{localStorage.setItem("xuetu_autorest",v?"1":"0")}catch(e){}}
 function saveDay(){const d=$("date").value;if(!d){toast("先选日期");return}
   const exs=collect();if(!exs.length){toast("至少填一个动作");return}
   const old=log[d]||{};
@@ -555,7 +552,7 @@ function showMonth(m){$("months").dataset.cur=m;
 function exportData(){const b=new Blob([JSON.stringify(log,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="训练打卡备份_"+todayStr()+".json";a.click();toast("已导出");}
 function importData(inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=e=>{try{const d=JSON.parse(e.target.result);if(confirm("合并导入，同日期覆盖，确定？")){Object.assign(log,d);persist();renderRecent();toast(ic("save")+" 导入成功");}}catch(x){toast("格式不对")}};rd.readAsText(f);}
 $("date").value=todayStr();
-renderParts();pickPart("胸");renderRecent();renderStreak();renderSuggest();const _ar=$("autorest");if(_ar)_ar.checked=autoRest;
+renderParts();pickPart("胸");renderRecent();renderStreak();renderSuggest();
 restoreDraft();
 document.addEventListener("input",scheduleDraft);document.addEventListener("change",scheduleDraft);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)saveDraft();else rtDisp()});
