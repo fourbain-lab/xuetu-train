@@ -24,6 +24,8 @@ textarea{height:auto;padding:8px 10px;min-height:44px}
 .pbtn{flex:1;text-align:center;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--card2);font-weight:700;font-size:14px;color:var(--muted);cursor:pointer}
 .pbtn.on{background:rgba(94,106,210,.2);border-color:var(--acc);color:#aab2ff}
 .tip{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+.mini-btn{background:var(--acc);border:none;color:#fff;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;margin-left:8px}
+.mini-btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
 .ex{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
 .ex-h{display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
 .ex-h .nm{font-weight:700;font-size:14px}
@@ -167,7 +169,7 @@ button.idx{background:none;border:1px solid var(--line);border-radius:50%;width:
 <div class="pane on" id="p-daka">
   <div id="streakBox"></div>
   <div class="card">
-    <label class="lab">日期</label><input type="date" id="date">
+    <label class="lab">日期</label><input type="date" id="date"><div id="draftTip" class="tip" style="display:none"></div>
     <label class="lab" style="margin-top:12px">练哪个部位（点了自动带出推荐计划）</label>
     <div id="suggest"></div>
   <div class="partbtns" id="parts"></div>
@@ -333,12 +335,18 @@ function draftData(){const exs=[];document.querySelectorAll("#exlist .ex").forEa
 function saveDraft(){try{const d=draftData();if(!d.exs.length&&!d.note)return;localStorage.setItem("xuetu_draft",JSON.stringify(d))}catch(e){}}
 function scheduleDraft(){clearTimeout(draftT);draftT=setTimeout(saveDraft,500)}
 function clearDraft(){try{localStorage.removeItem("xuetu_draft")}catch(e){}}
+function todayStr(){const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0")}
+function applyDraftData(d){if(d.date)$("date").value=d.date;curPart=d.part||curPart;renderParts();buildLib(curPart);$("exlist").innerHTML="";
+  d.exs.forEach(e=>{const a=LIBMAP[e.n];addEx({g:(a?a.g[0]:e.g),n:e.n,sets:e.sets,restore:true})});
+  ["note","dur","cal","hr","bw"].forEach(k=>{if(d[k])$(k).value=d[k]});if(d.feel)setFeel(d.feel)}
+function applyDraft(){const d=window._draft;if(!d)return;applyDraftData(d);window._draft=null;const t=$("draftTip");if(t)t.style.display="none";toast(ic("save")+" 已恢复 "+d.date+" 的内容")}
+function dropDraft(){clearDraft();window._draft=null;const t=$("draftTip");if(t)t.style.display="none";toast("已丢弃")}
 function restoreDraft(){try{const d=JSON.parse(localStorage.getItem("xuetu_draft")||"null");if(!d||!d.exs||!d.exs.length)return false;
   if(Date.now()-(d.ts||0)>86400000)return false;
-  if(d.date)$("date").value=d.date;curPart=d.part||curPart;renderParts();buildLib(curPart);$("exlist").innerHTML="";
-  d.exs.forEach(e=>{const a=LIBMAP[e.n];addEx({g:(a?a.g[0]:e.g),n:e.n,sets:e.sets,restore:true})});
-  ["note","dur","cal","hr","bw"].forEach(k=>{if(d[k])$(k).value=d[k]});if(d.feel)setFeel(d.feel);
-  toast(ic("save")+" 已恢复上次未保存的内容");return true}catch(e){return false}}
+  if(d.date&&d.date!==todayStr()){window._draft=d;const t=$("draftTip");if(t){t.style.display="block";
+      t.innerHTML=`有 ${d.date} 的未保存记录<button class="mini-btn" onclick="applyDraft()">恢复</button><button class="mini-btn ghost" onclick="dropDraft()">丢弃</button>`}
+    return false}
+  applyDraftData(d);toast(ic("save")+" 已恢复上次未保存的内容");return true}catch(e){return false}}
 function renderSuggest(){const box=$("suggest");if(!box)return;
   const last={};Object.keys(log).sort().forEach(d=>{const p=(log[d]||{}).part;if(p)last[p]=d});
   const ps=["胸","背","肩","腿"].map(p=>[p,last[p]||""]).sort((a,b)=>a[1]<b[1]?-1:1);
@@ -504,9 +512,9 @@ function showMonth(m){$("months").dataset.cur=m;
   <div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">训练日历</div><div class="cal">${cal}</div><div style="font-size:12px;color:var(--dim);margin-top:8px">颜色＝部位，越深＝当天容量越大　<span style="color:#ff8f6b;font-weight:700">胸</span> <span style="color:#5ec8ff;font-weight:700">背</span> <span style="color:#e2a3ff;font-weight:700">肩</span> <span style="color:#4fd6a0;font-weight:700">腿</span> <span style="color:#ffd166;font-weight:700">手臂</span> <span style="color:#ff7aa8;font-weight:700">核心</span></div></div>
   <div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">部位分布</div>${pb||'<div class="hint">无</div>'}<div style="font-size:12px;color:var(--dim);margin-top:8px">${ic("clock")} 最久没练：${stale||"-"}</div></div>
   <div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">各动作最好成绩</div>${br||'<div class="hint">无</div>'}</div>`;}
-function exportData(){const b=new Blob([JSON.stringify(log,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="训练打卡备份_"+new Date().toISOString().slice(0,10)+".json";a.click();toast("已导出");}
+function exportData(){const b=new Blob([JSON.stringify(log,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="训练打卡备份_"+todayStr()+".json";a.click();toast("已导出");}
 function importData(inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=e=>{try{const d=JSON.parse(e.target.result);if(confirm("合并导入，同日期覆盖，确定？")){Object.assign(log,d);persist();renderRecent();toast(ic("save")+" 导入成功");}}catch(x){toast("格式不对")}};rd.readAsText(f);}
-$("date").value=new Date().toISOString().slice(0,10);
+$("date").value=todayStr();
 renderParts();pickPart("胸");renderRecent();renderStreak();renderSuggest();const _ar=$("autorest");if(_ar)_ar.checked=autoRest;
 restoreDraft();
 document.addEventListener("input",scheduleDraft);document.addEventListener("change",scheduleDraft);
