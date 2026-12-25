@@ -291,13 +291,13 @@ function cbRender(idx,q){const ex=$("ex"+idx),sel=$("sel"+idx);const g=ex.datase
   if(q){const k=q.trim().toLowerCase();names=names.filter(n=>n.toLowerCase().includes(k))}
   const cur=sel.value;
   if(cur!==SKIP&&!names.includes(cur))names.unshift(cur);
-  const all=names.concat([SKIP]);cbCache[idx]=all;
+  const all=[SKIP].concat(names);cbCache[idx]=all;
   const box=$("cbw"+idx);if(!box)return;
   box.innerHTML=all.map((n,i)=>`<div class="cbo ${n===cur?'on':''}" onmousedown="event.preventDefault();cbPick(${idx},${i})">${n}</div>`).join("");
   const l=$("cbl"+idx);if(l)l.classList.add("show")}
 function cbOpen(idx){document.querySelectorAll(".cbl.show").forEach(x=>x.classList.remove("show"));const s=$("cbs"+idx);if(s)s.value="";cbRender(idx,"")}
 function cbFilter(idx,q){cbRender(idx,q)}
-function cbPick(idx,i){const n=(cbCache[idx]||[])[i];if(n==null)return;const sel=$("sel"+idx);sel.value=n;const inp=$("cbi"+idx);if(inp)inp.value=(n===SKIP?"":n);const box=$("cbl"+idx);if(box)box.classList.remove("show");onSel(idx)}
+function cbPick(idx,i){const n=(cbCache[idx]||[])[i];if(n==null)return;const sel=$("sel"+idx);sel.value=n;const inp=$("cbi"+idx);if(inp)inp.value=n;const box=$("cbl"+idx);if(box)box.classList.remove("show");onSel(idx)}
 function cbBlur(idx){setTimeout(()=>{const box=$("cbl"+idx);if(!box)return;if(box.contains(document.activeElement))return;box.classList.remove("show")},200)}
 function addEx(a){
   const idx=exSeq++;const div=document.createElement("div");div.className="ex";div.id="ex"+idx;
@@ -453,7 +453,7 @@ function recSets(a){const d=(a&&a.sets)||[];if(!d.length||kindOf(a.n)!=="s")retu
   return {sets,note:`上次 ${L.d.slice(5)} ${last.w}×${last.r}(RIR${last.rir}) → ${tag} ${w}kg`}}
 function cleanNm(n){return n.length>=2&&n.length<=10&&!/[：:，,、→【】*✓；;]|\s\d|下轮|验证|保留|达成|关注|调整|备注|顺序|加练|附加|降|上量|减重/.test(n)}
 function progNames(){const c={};Object.values(log).forEach(r=>((r.exs)||[]).forEach(e=>{if(isStrength(e.name)){const n=canon(e.name);c[n]=(c[n]||0)+1}}));
-  return Object.entries(c).filter(([n])=>LIBMAP[n]||cleanNm(n)).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+  return Object.entries(c).filter(([n])=>n!==SKIP&&(LIBMAP[n]||cleanNm(n))).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
 function lineChart(pts,key,color){const W=320,H=118,L=36,R=8,T=10,B=18,n=pts.length;
   const vs=pts.map(p=>p[key]),mx=Math.max(...vs),mn=Math.min(...vs),sp=(mx-mn)||1;
   const X=i=>L+(n===1?(W-L-R)/2:i*(W-L-R)/(n-1)),Y=v=>H-B-((v-mn)/sp)*(H-T-B);
@@ -522,7 +522,7 @@ function showMonth(m){$("months").dataset.cur=m;
   if(!days.length){$("reviewBody").innerHTML='<div class="hint">该月无记录</div>';return}
   let ts=0,tv=0,pc={};const eb={},volByDay={},pdays={};
   days.forEach(d=>{const r=log[d];if(r.part){pc[r.part]=(pc[r.part]||0)+1;(pdays[r.part]=pdays[r.part]||[]).push(d)}
-    let v=0;(r.exs||[]).forEach(e=>{ts+=e.sets.length;if(isStrength(e.name))e.sets.forEach(s=>{tv+=s.w*s.r;v+=(s.w||0)*(s.r||0);const k=canon(e.name);if(!eb[k]||s.w>eb[k].w)eb[k]={w:s.w,r:s.r};});});volByDay[d]=v;});
+    let v=0;(r.exs||[]).forEach(e=>{if(e.name===SKIP)return;ts+=e.sets.length;if(isStrength(e.name))e.sets.forEach(s=>{tv+=s.w*s.r;v+=(s.w||0)*(s.r||0);const k=canon(e.name);if(!eb[k]||s.w>eb[k].w)eb[k]={w:s.w,r:s.r};});});volByDay[d]=v;});
   const gapOf=a=>{if(!a||a.length<2)return null;let g=0;for(let i=1;i<a.length;i++)g+=(new Date(a[i])-new Date(a[i-1]))/86400000;return (g/(a.length-1)).toFixed(1)};
   const pb=Object.entries(pc).map(([p,c])=>{const g=gapOf(pdays[p]);return `<div class="mini"><span class="nm">${p}</span><div class="track"><div class="fill" style="width:${Math.round(c/days.length*100)}%"></div></div><span class="ct">${c}次${g?" · 隔"+g+"天":""}</span></div>`}).join("");
   const br=Object.entries(eb).filter(([n])=>LIBMAP[n]||cleanNm(n)).sort((a,b)=>b[1].w-a[1].w||(b[1].r||0)-(a[1].r||0)).slice(0,14).map(([n,b])=>`<div class="prrow"><span class="n">${n}</span><span class="v">${b.w}kg×${b.r||"-"}</span></div>`).join("");
