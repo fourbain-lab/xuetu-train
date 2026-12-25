@@ -53,12 +53,13 @@ button.idx{background:none;border:1px solid var(--line);border-radius:50%;width:
 .rtauto{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:8px}
 .cb{position:relative;flex:1;min-width:0}
 .cbi{width:100%;height:38px;font-size:14px}
-.cbl{position:absolute;left:0;right:0;top:42px;max-height:230px;overflow-y:auto;background:var(--card2);border-radius:10px;z-index:80;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.cbl{position:absolute;left:0;right:0;top:42px;max-height:300px;overflow-y:auto;background:#242c3e;border:1px solid #3c4862;border-radius:10px;z-index:120;display:none;box-shadow:0 14px 44px rgba(0,0,0,.75);scrollbar-width:none}
+.cbl::-webkit-scrollbar{display:none}
 .cbl.show{display:block}
-.cbs{width:calc(100% - 12px);height:34px;margin:6px;font-size:13px}
-.cbo{padding:10px 12px;font-size:13px;cursor:pointer}
-.cbo.on{color:var(--acc);font-weight:700}
-.cbo:active{background:rgba(94,106,210,.25)}
+.cbs{width:calc(100% - 12px);height:34px;margin:6px;font-size:13px;background:#151a24;border:1px solid #3c4862;color:#f2f3f5}
+.cbo{padding:11px 12px;font-size:13px;cursor:pointer;color:#e9ecf2;border-bottom:1px solid rgba(255,255,255,.05)}
+.cbo.on{color:#aab4ff;font-weight:700;background:rgba(94,106,210,.16)}
+.cbo:active{background:rgba(94,106,210,.3)}
 .sug{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:13px;cursor:pointer}
 .sugd{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none}
 .sug b{font-weight:700;color:var(--fg)}
@@ -250,7 +251,7 @@ function renderParts(){
 function pickPart(p){
   curPart=p;renderParts();buildLib(p);$("exlist").innerHTML="";
   const arr=PLAN[p]||[];arr.forEach(a=>addEx(a));
-  $("tip").textContent=`已带出「${p}」计划 ${arr.length} 个动作 · 可在下拉里换成同肌群其他动作`;
+  $("tip").textContent=`已带出「${p}」计划 ${arr.length} 个动作 · 下拉可换动作`;
 }
 const SKIP="没做";
 function kindOf(name){const a=LIBMAP[name];if(!a)return "s";const g=a.g.join("|");return g.includes("有氧")?"cardio":g.includes("拉伸")?"stretch":g.includes("热身")?"warm":"s"}
