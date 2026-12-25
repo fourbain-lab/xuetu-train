@@ -23,14 +23,14 @@ textarea{height:auto;padding:8px 10px;min-height:44px}
 .partbtns{display:flex;gap:8px}
 .pbtn{flex:1;text-align:center;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--card2);font-weight:700;font-size:14px;color:var(--muted);cursor:pointer}
 .pbtn.on{background:rgba(94,106,210,.2);border-color:var(--acc);color:#aab2ff}
-.tip{font-size:12px;color:var(--ok);margin-top:6px}
+.tip{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
 .ex{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
 .ex-h{display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
 .ex-h .nm{font-weight:700;font-size:14px}
 .ex-h .en{color:var(--dim);font-size:11px;margin-top:2px}
-button.idx{background:none;border:none;padding:0;font:inherit;cursor:pointer}
+button.idx{background:none;border:1px solid var(--line);border-radius:50%;width:22px;height:22px;padding:0;font:inherit;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .setrow.done{opacity:.45}
-.setrow.done .idx{color:var(--ok)}
+.setrow.done .idx{color:#fff;background:var(--ok);border-color:var(--ok)}
 .feel{display:flex;flex-direction:column;gap:8px}
 .fg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim)}
 .fg>span{width:32px;flex:none}
@@ -58,10 +58,11 @@ button.idx{background:none;border:none;padding:0;font:inherit;cursor:pointer}
 .imgbox img{width:100%;border-radius:6px;display:block;min-height:60px}
 .imgbox .il{font-size:11px;color:var(--dim);margin-top:4px}
 .setrow{display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
-.setrow .idx{color:var(--dim);font-size:12px;min-width:24px;flex:none;white-space:nowrap;text-align:left}
+.setrow .idx{color:var(--dim);font-size:10px;min-width:22px;flex:none;white-space:nowrap;text-align:center;line-height:1}
 .setrow input{height:36px;text-align:center;font-size:14px;padding:0 4px}
 .sl{color:var(--dim);font-size:11px;flex:none}
-.del{background:transparent;border:none;color:var(--red);font-size:14px;cursor:pointer;padding:6px 8px;min-width:28px;min-height:28px;flex:none}
+.del{background:transparent;border:none;color:var(--red);opacity:.4;font-size:14px;cursor:pointer;padding:6px 8px;min-width:28px;min-height:28px;flex:none}
+.del:hover,.del:active{opacity:1}
 .addrow{display:flex;gap:8px;margin-top:8px}
 .addrow .addset{margin-top:0;flex:1;width:auto;min-width:0}
 .addset,.addex{background:#1d2537;border:1px solid var(--line);color:var(--acc);border-radius:8px;padding:9px 12px;font-weight:700;font-size:14px;cursor:pointer;width:100%;margin-top:8px}
@@ -97,10 +98,11 @@ button.idx{background:none;border:none;padding:0;font:inherit;cursor:pointer}
 .dline span{color:var(--dim);font-size:12px}
 .dnote{margin-top:8px;color:var(--ok);font-size:12px}
 .chip{display:inline-block;background:rgba(94,106,210,.18);color:#aab2ff;border-radius:999px;padding:1px 9px;font-size:11px;font-weight:700;margin-right:6px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
-.stat .v{font-size:26px;font-weight:700}.stat .v small{font-size:12px;color:var(--dim);font-weight:400}
-.stat .l{color:var(--dim);font-size:12px;margin-top:2px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stats.four{grid-template-columns:repeat(4,1fr)}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 10px 9px}
+.stat .v{font-size:21px;font-weight:700;line-height:1.2}.stat .v small{font-size:11px;color:var(--dim);font-weight:400}
+.stat .l{color:var(--dim);font-size:11px;margin-top:2px;white-space:nowrap}
 .mini{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px}
 .mini .nm{width:96px;color:var(--muted);flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini .track{flex:1;height:8px;background:var(--card2);border-radius:5px;overflow:hidden}
@@ -158,13 +160,12 @@ button.idx{background:none;border:none;padding:0;font:inherit;cursor:pointer}
 </defs></svg>
 <div class="wrap">
 <h1><svg class="ic ic-h1"><use href="#i-dumbbell"/></svg> 减脂训练打卡</h1>
-<div class="sub">选部位自动出计划 · 点动作看动图+肌肉图 · 月度回顾</div>
+<div class="sub">选部位出计划 · 点动作看动图</div>
 <div class="bar"></div>
 <div class="tabs"><div class="tab on" data-p="daka"><svg class="ic"><use href="#i-list"/></svg> 打卡</div><div class="tab" data-p="review"><svg class="ic"><use href="#i-bar"/></svg> 月度回顾</div><div class="tab" data-p="prog"><svg class="ic"><use href="#i-trend"/></svg> 进步</div></div>
 
 <div class="pane on" id="p-daka">
   <div id="streakBox"></div>
-  <div class="tools" style="margin-top:0;margin-bottom:12px"><button onclick="toggleRT()"><svg class="ic"><use href="#i-timer"/></svg> 组间休息计时</button></div>
   <div class="card">
     <label class="lab">日期</label><input type="date" id="date">
     <label class="lab" style="margin-top:12px">练哪个部位（点了自动带出推荐计划）</label>
@@ -236,7 +237,7 @@ function pickPart(p){
   curPart=p;renderParts();buildLib(p);$("exlist").innerHTML="";
   if($("addg"))$("addg").innerHTML=[...new Set((PLAN[p]||[]).map(a=>a.g))].map(g=>`<option>${g}</option>`).join("");
   const arr=PLAN[p]||[];arr.forEach(a=>addEx(a));
-  $("tip").textContent=`已带出「${p}」推荐计划 ${arr.length} 个位置（热身 → 力量 → 核心 → 有氧 → 拉伸）· 下拉可换成练同一块肌肉的其他动作，或选「没做」· 点「看动图」展开`;
+  $("tip").textContent=`已带出「${p}」计划 ${arr.length} 个动作 · 可在下拉里换成同肌群其他动作`;
 }
 const SKIP="没做";
 function kindOf(name){const a=LIBMAP[name];if(!a)return "s";const g=a.g.join("|");return g.includes("有氧")?"cardio":g.includes("拉伸")?"stretch":g.includes("热身")?"warm":"s"}
@@ -386,7 +387,8 @@ const CANON={"面拉":"绳索面拉","坐姿器械腿屈伸":"坐姿腿屈伸","
 "哈克深蹲(偏高脚位)":"哈克深蹲","钟摆深蹲·偏高脚位":"钟摆深蹲（偏高脚位）",
 "坐姿器械髋外展":"坐姿髋外展","坐姿器械腿内收":"坐姿腿内收",
 "哑铃前平举(对握)":"哑铃前平举","绳索面拉(收尾)":"绳索面拉","悬浮抬腿":"悬挂举腿（双杠提腿架）"};
-function canon(n){return CANON[n]||n}
+function cleanRaw(n){return String(n||"").replace(/\*\*/g,"").replace(/^[①②③④⑤⑥⑦⑧⑨⑩\d]+[\.、·]?/,"").replace(/^【[^】]*】/,"").replace(/^(加练|附加|追加|上量|保留|新高|护肩|达成|关注)[·:：]?/,"").trim()}
+function canon(n){n=cleanRaw(n);return CANON[n]||n}
 function normNm(s){return canon(String(s)).replace(/[*＊①②③④⑤⑥⑦⑧⑨⑩\s]/g,"").replace(/（/g,"(").replace(/）/g,")")}
 const ALIAS={"侧平举":["哑铃侧平举","站姿器械侧平举"],"绳索直臂下压":["直臂下压(绳索或直杆)"],"哑铃侧平举":["侧平举"],"站姿器械侧平举":["侧平举"],"直臂下压（绳索或直杆）":["绳索直臂下压"]};
 function lastOf(name){const ts=[name];if(ALIAS[name])ts.push(...ALIAS[name]);const nt=ts.map(normNm);
@@ -410,8 +412,9 @@ function lineChart(pts,key,color){const W=320,H=110,P=18,n=pts.length;
   const vs=pts.map(p=>p[key]),mx=Math.max(...vs),mn=Math.min(...vs),sp=(mx-mn)||1;
   const X=i=>P+(n===1?W/2-P:i*(W-2*P)/(n-1)),Y=v=>H-P-((v-mn)/sp)*(H-2*P);
   const path=pts.map((p,i)=>`${i?"L":"M"}${X(i).toFixed(1)},${Y(p[key]).toFixed(1)}`).join(" ");
-  const dots=pts.map((p,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(p[key]).toFixed(1)}" r="2.6" fill="${color}"/>`).join("");
-  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block"><path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>${dots}</svg>`}
+  const dots=pts.map((p,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(p[key]).toFixed(1)}" r="${n>20?1.8:2.6}" fill="${color}"/>`).join("");
+  const grid=[0,0.5,1].map(t=>{const y=(P+t*(H-2*P)).toFixed(1);return `<line x1="${P}" x2="${W-P}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.06)" stroke-width="1"/>`}).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${grid}<path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>${dots}</svg>`}
 function barChart(items){const W=320,H=118,P=22,n=items.length,bw=W/n;const mx=Math.max(...items.map(i=>i.v),1);
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${items.map((it,i)=>{const h=(it.v/mx)*(H-P-16);const x=i*bw+bw*0.22;
     return `<rect x="${x.toFixed(1)}" y="${(H-P-h).toFixed(1)}" width="${(bw*0.56).toFixed(1)}" height="${Math.max(h,1).toFixed(1)}" rx="3" fill="#5e6ad2"/><text x="${(x+bw*0.28).toFixed(1)}" y="${H-P+13}" fill="#8b93a1" font-size="9" text-anchor="middle">${it.label}</text><text x="${(x+bw*0.28).toFixed(1)}" y="${(H-P-h-4).toFixed(1)}" fill="#c9cfd8" font-size="9" text-anchor="middle">${it.v||""}</text>`}).join("")}</svg>`}
@@ -474,7 +477,7 @@ function showMonth(m){$("months").dataset.cur=m;
     let v=0;(r.exs||[]).forEach(e=>{ts+=e.sets.length;if(isStrength(e.name))e.sets.forEach(s=>{tv+=s.w*s.r;v+=(s.w||0)*(s.r||0);const k=canon(e.name);if(!eb[k]||s.w>eb[k].w)eb[k]={w:s.w,r:s.r};});});volByDay[d]=v;});
   const gapOf=a=>{if(!a||a.length<2)return null;let g=0;for(let i=1;i<a.length;i++)g+=(new Date(a[i])-new Date(a[i-1]))/86400000;return (g/(a.length-1)).toFixed(1)};
   const pb=Object.entries(pc).map(([p,c])=>{const g=gapOf(pdays[p]);return `<div class="mini"><span class="nm">${p}</span><div class="track"><div class="fill" style="width:${Math.round(c/days.length*100)}%"></div></div><span class="ct">${c}次${g?" · 隔"+g+"天":""}</span></div>`}).join("");
-  const br=Object.entries(eb).sort((a,b)=>b[1].w-a[1].w).slice(0,14).map(([n,b])=>`<div class="prrow"><span class="n">${n}</span><span class="v">${b.w}kg×${b.r||"-"}</span></div>`).join("");
+  const br=Object.entries(eb).filter(([n])=>LIBMAP[n]||cleanNm(n)).sort((a,b)=>b[1].w-a[1].w||(b[1].r||0)-(a[1].r||0)).slice(0,14).map(([n,b])=>`<div class="prrow"><span class="n">${n}</span><span class="v">${b.w}kg×${b.r||"-"}</span></div>`).join("");
   const mx=Math.max(1,...Object.values(volByDay));
   const [yy,mm]=m.split("-").map(Number);const off=(new Date(yy,mm-1,1).getDay()+6)%7;const dim=new Date(yy,mm,0).getDate();
   const PCOL={"胸":"#d97757","背":"#4c9be8","肩":"#9d7ce8","腿":"#34a37f","手臂":"#d9a94e","核心":"#d96c9a"};
@@ -493,10 +496,10 @@ function showMonth(m){$("months").dataset.cur=m;
   const MCN={chest:"胸大肌",upperChest:"上胸",lowerChest:"下胸",lats:"背阔肌",upperBack:"上背",lowerBack:"下背",trapezius:"斜方肌",deltoids:"三角肌",frontDeltoid:"前束",rearDelts:"后束",rotatorCuff:"肩袖",biceps:"肱二头",triceps:"肱三头",forearm:"前臂",abs:"腹肌",upperAbs:"上腹",lowerAbs:"下腹",obliques:"腹斜肌",quadriceps:"股四头",hamstring:"腘绳",gluteal:"臀",calves:"小腿",adductors:"内收肌",abductors:"外展肌"};
   const ml=Object.entries(mc).sort((a,b)=>b[1]-a[1]).slice(0,10);const mmx=ml.length?ml[0][1]:1;
   const musCard=ml.length?`<div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">本月肌群覆盖（组数）</div>${ml.map(([k,v])=>`<div class="mini"><span class="nm">${MCN[k]||k}</span><div class="track"><div class="fill" style="width:${Math.round(v/mmx*100)}%"></div></div><span class="ct">${v}</span></div>`).join("")}</div>`:"";
-  const paceCard=`<div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">训练节奏</div><div style="font-size:12px;color:var(--muted);margin-top:6px">近 4 周 <b style="color:var(--fg)">${c28}</b> 天 · 前 4 周 ${c56} 天${c28<c56-2?` <span style="color:#f5c542">· 少了 ${c56-c28} 天</span>`:c28>c56+2?` <span style="color:var(--ok)">· 多了 ${c28-c56} 天</span>`:""}</div></div>`;
+  const paceCard=`<div style="font-size:12px;color:var(--muted);margin:-4px 2px 12px">训练节奏：近 4 周 <b style="color:var(--fg)">${c28}</b> 天 · 前 4 周 ${c56} 天${c28<c56-2?` <span style="color:#f5c542">· 少了 ${c56-c28} 天</span>`:c28>c56+2?` <span style="color:var(--ok)">· 多了 ${c28-c56} 天</span>`:""}</div>`;
   const mv=[];for(let i=5;i>=0;i--){const dt=new Date(yy,mm-1-i,1);const k=dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0");let v=0;Object.keys(log).forEach(d=>{if(!d.startsWith(k))return;((log[d]||{}).exs||[]).forEach(e=>{(e.sets||[]).forEach(s=>v+=(s.w||0)*(s.r||0))})});mv.push({label:(dt.getMonth()+1)+"月",v:Math.round(v/1000)})}
   const volCard=`<div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">月度容量（吨）</div>${barChart(mv)}<div style="font-size:12px;color:var(--dim);margin-top:6px">最近 6 个月总容量走势</div></div>`;
-  $("reviewBody").innerHTML=`<div class="stats"><div class="stat"><div class="v">${days.length}<small> 天</small></div><div class="l">打卡天数</div></div><div class="stat"><div class="v">${ts}<small> 组</small></div><div class="l">总组数</div></div><div class="stat"><div class="v">${(tv/1000).toFixed(1)}<small> 吨</small></div><div class="l">总容量</div></div><div class="stat"><div class="v">${Object.keys(eb).length}<small> 个</small></div><div class="l">练过动作</div></div></div>
+  $("reviewBody").innerHTML=`<div class="stats four"><div class="stat"><div class="v">${days.length}<small> 天</small></div><div class="l">打卡天数</div></div><div class="stat"><div class="v">${ts}<small> 组</small></div><div class="l">总组数</div></div><div class="stat"><div class="v">${(tv/1000).toFixed(1)}<small> 吨</small></div><div class="l">总容量</div></div><div class="stat"><div class="v">${Object.keys(eb).length}<small> 个</small></div><div class="l">练过动作</div></div></div>
   ${paceCard}${volCard}${musCard}
   <div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">训练日历</div><div class="cal">${cal}</div><div style="font-size:12px;color:var(--dim);margin-top:8px">颜色＝部位，越深＝当天容量越大　<span style="color:#ff8f6b;font-weight:700">胸</span> <span style="color:#5ec8ff;font-weight:700">背</span> <span style="color:#e2a3ff;font-weight:700">肩</span> <span style="color:#4fd6a0;font-weight:700">腿</span> <span style="color:#ffd166;font-weight:700">手臂</span> <span style="color:#ff7aa8;font-weight:700">核心</span></div></div>
   <div class="card"><div class="lab" style="font-size:14px;color:var(--fg);font-weight:700">部位分布</div>${pb||'<div class="hint">无</div>'}<div style="font-size:12px;color:var(--dim);margin-top:8px">${ic("clock")} 最久没练：${stale||"-"}</div></div>
