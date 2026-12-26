@@ -222,7 +222,7 @@ button.idx::after{content:'';position:absolute;inset:-8px}
   </div>
   <div id="exlist"></div>
   <button class="addex" style="width:100%" onclick="openLib()"><svg class="ic"><use href="#i-plus"/></svg> 加一个动作</button>
-  <div class="card" style="margin-top:12px"><label class="lab">体重（可选）</label><input type="number" id="bw" placeholder="kg" aria-label="体重" style="height:38px;width:100%;text-align:center"></div><div class="card" style="margin-top:12px"><label class="lab">今日备注（有氧/状态等）</label><textarea id="note" placeholder="例：练后爬坡30min / 左肩有点响..." aria-label="今日备注"></textarea></div>
+  <div class="card" style="margin-top:12px"><label class="lab">体重（可选）</label><input type="text" inputmode="decimal" id="bw" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" oninput="this.value=this.value.replace(/[^0-9.]/g,'')" placeholder="kg" aria-label="体重" style="height:38px;width:100%;text-align:center"></div><div class="card" style="margin-top:12px"><label class="lab">今日备注（有氧/状态等）</label><textarea id="note" placeholder="例：练后爬坡30min / 左肩有点响..." aria-label="今日备注"></textarea></div>
   <div class="card" style="margin-top:12px"><label class="lab">训练体感（可选）</label>
   <div class="feel">
     <div class="fg"><span>难度</span><button class="fb" data-f="diff" data-v="1" onclick="pickFeel(this)">轻松</button><button class="fb" data-f="diff" data-v="2" onclick="pickFeel(this)">适中</button><button class="fb" data-f="diff" data-v="3" onclick="pickFeel(this)">吃力</button></div>
@@ -306,9 +306,9 @@ function labOf(g){g=String(g);if(g.includes("有氧"))return ["坡度/速度"," 
   if(g.includes("热身"))return ["轻重量","kg×","次数",false,"热身"];return ["重量","kg×","次数",true,"R"]}
 function setRow(n,w,r,rir,lab,ph){lab=lab||["重量","kg×","次数",true,"R"];
   return `<div class="setrow"><button class="idx" onclick="doneSet(this)" title="点一下标记完成" aria-label="标记第${n}组完成">${lab[4]}${n}</button>
-  <input type="number" inputmode="decimal" placeholder="${(ph&&ph[0]!=null)?ph[0]:lab[0]}" data-phw="${lab[0]}" value="${w==null?'':w}" data-t="w" aria-label="第${n}组重量" style="flex:1.2">
-  <span class="sl">${lab[1]||""}</span>${lab[2]!=null?`<input type="number" inputmode="numeric" placeholder="${(ph&&ph[1]!=null)?ph[1]:lab[2]}" data-phr="${lab[2]}" value="${r==null?'':r}" data-t="r" aria-label="第${n}组次数" style="flex:1">`:""}
-  ${lab[3]?`<span class="sl">RIR</span><input type="number" inputmode="numeric" placeholder="2" value="${rir==null?'':rir}" data-t="rir" aria-label="第${n}组RIR" style="flex:.8">`:""}
+  <input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" oninput="this.value=this.value.replace(/[^0-9.]/g,'')" placeholder="${(ph&&ph[0]!=null)?ph[0]:lab[0]}" data-phw="${lab[0]}" value="${w==null?'':w}" data-t="w" aria-label="第${n}组重量" style="flex:1.2">
+  <span class="sl">${lab[1]||""}</span>${lab[2]!=null?`<input type="text" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="${(ph&&ph[1]!=null)?ph[1]:lab[2]}" data-phr="${lab[2]}" value="${r==null?'':r}" data-t="r" aria-label="第${n}组次数" style="flex:1">`:""}
+  ${lab[3]?`<span class="sl">RIR</span><input type="text" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="2" value="${rir==null?'':rir}" data-t="rir" aria-label="第${n}组RIR" style="flex:.8">`:""}
   <button class="del" onclick="this.parentNode.remove()" aria-label="删除这组"><svg class="ic"><use href="#i-x"/></svg></button></div>`;}
 let _cnt=null;
 function exCount(){if(_cnt)return _cnt;const c={};Object.values(log).forEach(r=>((r.exs)||[]).forEach(e=>{c[e.name]=(c[e.name]||0)+1}));_cnt=c;return c}
@@ -607,11 +607,26 @@ async function cloudPull(){let bar=null;const slot=$("recent");if(slot){slot.ins
 async function cloudPush(manual){const t=localStorage.getItem("xuetu_gh_token");if(!t){if(manual)alert("先点「设置 GitHub Token」");return}try{let sha=null;const g=await fetch(CLOUD_API,{headers:{Authorization:"token "+t}});if(g.ok){const j=await g.json();sha=j.sha;}const body={message:"sync "+new Date().toISOString(),content:b64e(JSON.stringify(log))};if(sha)body.sha=sha;const r=await fetch(CLOUD_API,{method:"PUT",headers:{Authorization:"token "+t,"Content-Type":"application/json"},body:JSON.stringify(body)});if(r.ok){cloudStatus("已同步到云端 "+new Date().toLocaleTimeString());}else{cloudStatus("同步失败 "+r.status)}}catch(e){cloudStatus("同步出错")}}
 if(localStorage.getItem("xuetu_gh_token"))cloudStatus("云同步已开启");
 cloudPull();
+(function(){const f=$("fab"),rp=$("rtpanel");if(!window.visualViewport||!f)return;const vv=window.visualViewport;
+  const up=()=>{const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+    if(!f.style.top)f.style.bottom=(16+kb)+"px";
+    if(rp)rp.style.bottom=(80+kb)+"px"};
+  vv.addEventListener("resize",up);vv.addEventListener("scroll",up);up()})();
 </script>
 <script>
 (function(){const f=document.getElementById("fab");if(!f)return;let sx=0,sy=0,ox=0,oy=0,drag=false,moved=false;
   function setPos(x,y){f.style.left=x+"px";f.style.top=y+"px";f.style.right="auto";f.style.bottom="auto"}
-  try{const p=JSON.parse(localStorage.getItem("xuetu_fab")||"null");if(p&&typeof p.x==="number")setPos(p.x,p.y)}catch(e){}
+  try{const p=JSON.parse(localStorage.getItem("xuetu_fab")||"null");
+    if(p&&typeof p.x==="number"){
+      const x=Math.max(4,Math.min(window.innerWidth-58,p.x)),y=Math.max(4,Math.min(window.innerHeight-58,p.y));
+      setPos(x,y);
+      if(x!==p.x||y!==p.y)try{localStorage.setItem("xuetu_fab",JSON.stringify({x,y}))}catch(_){}
+    }}catch(e){}
+  const r0=f.getBoundingClientRect();
+  if(r0.bottom<0||r0.top>window.innerHeight||r0.right<0||r0.left>window.innerWidth){
+    f.style.left="";f.style.top="";f.style.right="16px";f.style.bottom="16px";
+    try{localStorage.removeItem("xuetu_fab")}catch(_){}
+  }
   f.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;const r=f.getBoundingClientRect();ox=r.left;oy=r.top;drag=true;moved=false;try{f.setPointerCapture(e.pointerId)}catch(_){}});
   f.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.abs(dx)+Math.abs(dy)<7)return;moved=true;
     setPos(Math.max(4,Math.min(window.innerWidth-58,ox+dx)),Math.max(4,Math.min(window.innerHeight-58,oy+dy)));e.preventDefault()});
