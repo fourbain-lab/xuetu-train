@@ -54,9 +54,9 @@ button.idx{position:relative;background:none;border:1px solid var(--line);border
 .fb.on{background:var(--acc);color:#fff}
 .cb{position:relative;flex:1;min-width:0}
 .cbi{width:100%;height:38px;font-size:15px}
-.cbl{position:absolute;left:0;right:0;top:42px;max-height:300px;overflow-y:auto;background:#242c3e;border:1px solid #3c4862;border-radius:10px;z-index:120;display:none;box-shadow:0 14px 44px rgba(0,0,0,.75);scrollbar-width:none}
+.cbl{position:absolute;left:0;right:0;top:42px;max-height:300px;overflow-y:auto;background:#242c3e;border:1px solid #3c4862;border-radius:10px;z-index:120;display:block;opacity:0;visibility:hidden;transform:translateY(-4px) scale(.985);transform-origin:top center;pointer-events:none;transition:opacity .15s var(--ease-out),transform .15s var(--ease-out),visibility .15s;box-shadow:0 14px 44px rgba(0,0,0,.75);scrollbar-width:none}
 .cbl::-webkit-scrollbar{display:none}
-.cbl.show{display:block;animation:cblIn 150ms var(--ease-out)}
+.cbl.show{opacity:1;visibility:visible;transform:none;pointer-events:auto}
 .cbs{width:calc(100% - 12px);height:34px;margin:6px;font-size:14px;background:#151a24;border:1px solid #3c4862;color:#f2f3f5}
 .cbo{padding:12px 12px;font-size:14px;cursor:pointer;color:#e9ecf2;border-bottom:1px solid rgba(255,255,255,.05)}
 .cbo.on{color:#aab4ff;font-weight:700;background:rgba(94,106,210,.16)}
@@ -85,10 +85,14 @@ button.idx{position:relative;background:none;border:1px solid var(--line);border
 .addex{width:auto;flex:none;margin-top:0;padding:9px 14px}
 .imgi{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;background:transparent;border:1px dashed var(--line);color:var(--muted);border-radius:8px;padding:0;cursor:pointer}
 .addex{color:var(--ok);margin-top:12px}
-.save{background:var(--acc);color:#fff;border:none;border-radius:10px;padding:15px;font-weight:700;font-size:15px;cursor:pointer;width:100%;margin-top:6px}
+.save{transition:background .25s var(--ease-out);background:var(--acc);color:#fff;border:none;border-radius:10px;padding:15px;font-weight:700;font-size:15px;cursor:pointer;width:100%;margin-top:6px}
+.save.saved{background:var(--ok)}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cal .c{aspect-ratio:1;border-radius:5px;background:#12151c;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--dim);line-height:1.1}
 .cal .c.lk{cursor:pointer}
+.ex.alldone{border-color:rgba(0,168,142,.6)}
+.doneBadge{display:none;align-items:center;gap:4px;color:var(--ok);border:1px solid rgba(0,168,142,.45);border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;flex:none}
+.ex.alldone .doneBadge{display:inline-flex;animation:paneIn 200ms var(--ease-out)}
 .ex.skip > *:not(.ex-h){opacity:.45}
 .ex.skip > .ex-h{opacity:1}
 .cal .c .cp{font-size:11px;line-height:1;font-weight:700;margin-top:1px;color:#fff;opacity:.9}
@@ -115,6 +119,15 @@ button.idx::after{content:'';position:absolute;inset:-8px}
 .fab .fb{position:absolute;top:-6px;right:-6px;background:var(--card);color:var(--fg);font-size:11px;font-weight:700;padding:2px 6px;border-radius:9px;min-width:28px;text-align:center;border:1px solid var(--line)}
 .rtpanel{position:fixed;right:16px;bottom:80px;width:250px;background:var(--card);border-radius:14px;padding:14px;z-index:60;display:none;box-shadow:0 12px 34px rgba(0,0,0,.55)}
 .rtpanel.show{display:block;transform-origin:100% 100%;animation:rtIn 160ms var(--ease-out)}
+.rtRing{position:relative;width:118px;height:118px;margin:2px auto 10px}
+.rtRing svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.rtRing circle{fill:none;stroke-width:6;stroke-linecap:round}
+.rtRing .bgc{stroke:#232b3d}
+.rtRing .fgc{stroke:var(--acc);transition:stroke-dashoffset .25s linear}
+.rtRing #rtDisp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.rtRing.pulse #rtDisp{animation:pop 200ms var(--ease-out)}
+.syncbar{height:2px;border-radius:2px;margin:0 0 10px;background:linear-gradient(90deg,transparent,var(--accT),transparent);background-size:200% 100%;animation:sync 1.1s linear infinite}
+@keyframes sync{from{background-position:200% 0}to{background-position:-200% 0}}
 .rtpanel .rth{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700;margin-bottom:4px}
 .rtpanel .rtx{background:transparent;border:none;color:var(--dim);padding:4px;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,8px);background:var(--ok);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;font-weight:700;opacity:0;transition:opacity .2s var(--ease-out),transform .2s var(--ease-out);pointer-events:none;z-index:99}
@@ -123,8 +136,10 @@ button.idx::after{content:'';position:absolute;inset:-8px}
 .rec-h{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
 .rec-h .d{color:var(--dim);font-size:12px;font-weight:400}
 .rec-b{color:var(--muted);font-size:12px;margin-top:6px;line-height:1.7}
-.rec-d{display:none;margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
-.rec-d.show{display:block}
+.rec-d{display:grid;grid-template-rows:0fr;border-top:1px dashed transparent;transition:grid-template-rows .25s var(--ease-out),margin-top .25s var(--ease-out),border-color .25s}
+.rec-d>.rec-d-in{overflow:hidden;min-height:0;padding-top:0}
+.rec-d.show{grid-template-rows:1fr;margin-top:8px;border-top-color:var(--line)}
+.rec-d.show>.rec-d-in{padding-top:8px}
 .dline{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted);padding:5px 0;border-bottom:1px solid rgba(35,40,51,.5)}
 .dline b{color:var(--fg);font-size:14px}
 .dline span{color:var(--dim);font-size:12px}
@@ -145,8 +160,10 @@ button.idx::after{content:'';position:absolute;inset:-8px}
 .mhead .mc{flex:1;color:var(--dim);font-size:12px;font-weight:400}
 .mhead .chev{color:var(--accT);transition:transform .15s}
 .mgroup.open .mhead .chev{transform:rotate(180deg)}
-.mbody{display:none;padding:0 8px 8px}
-.mgroup.open .mbody{display:block}
+.mbody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s var(--ease-out)}
+.mbody>.mbody-in{overflow:hidden;min-height:0;padding:0 8px}
+.mgroup.open .mbody>.mbody-in{padding-bottom:8px}
+.mgroup.open .mbody{grid-template-rows:1fr}
 .mbody .rec{background:var(--card2)}
 .prrow{display:flex;align-items:baseline;gap:10px;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px}
 .prrow:last-child{border-bottom:none}
@@ -233,7 +250,7 @@ button.idx::after{content:'';position:absolute;inset:-8px}
 <button class="fab" id="fab" aria-label="休息计时"><svg class="ic"><use href="#i-timer"/></svg><span class="fb" id="fabT" style="display:none"></span></button>
 <div class="rtpanel" id="rtpanel">
   <div class="rth"><span>组间休息</span><button class="rtx" onclick="toggleRT()"><svg class="ic"><use href="#i-x"/></svg></button></div>
-  <div id="rtDisp" style="font-size:26px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;padding:2px 0 8px">1:00</div>
+  <div class="rtRing"><svg viewBox="0 0 118 118"><circle class="bgc" cx="59" cy="59" r="52"/><circle class="fgc" id="rtArc" cx="59" cy="59" r="52" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div id="rtDisp">1:00</div></div>
   <div class="tools" style="margin-top:0"><button onclick="rtSet(60)">60s</button><button onclick="rtSet(90)">90s</button><button onclick="rtAdd(30)">+30s</button></div>
   <div class="tools"><button id="rtBtn" onclick="rtToggle()"><svg class="ic"><use href="#i-play"/></svg> 开始</button><button onclick="rtReset()"><svg class="ic"><use href="#i-reset"/></svg> 重置</button></div>
 </div>
@@ -317,7 +334,7 @@ function addEx(a){
   const lab=labOf(g);div.dataset.lab=JSON.stringify(lab);div.dataset.g=g;
   const rs=(a&&a.restore)?{sets:a.sets,note:""}:recSets(a);const sets=(rs.sets&&rs.sets.length)?rs.sets:[[null,null,null]];
   const _L0=lastOf(cur);const _ls0=(_L0&&_L0.ex&&_L0.ex.sets)||[];
-  div.innerHTML=`<div style="font-size:12px;color:var(--muted);margin:2px 0 6px">${ic("target")} ${g}${rs.note?` <span style="color:var(--accT)">· ${rs.note}</span>`:""}</div><div class="ex-h"><div class="cb"><input class="cbi" id="cbi${idx}" value="${cur===SKIP?'':cur}" placeholder="选动作…" aria-label="选择动作" readonly autocomplete="off" onfocus="cbOpen(${idx})" onclick="cbOpen(${idx})" onblur="cbBlur(${idx})"><div class="cbl" id="cbl${idx}"><input class="cbs" id="cbs${idx}" placeholder="搜动作…" aria-label="搜索动作" tabindex="-1" autocomplete="off" oninput="cbFilter(${idx},this.value)"><div id="cbw${idx}"></div></div></div><select id="sel${idx}" onchange="onSel(${idx})" aria-label="动作" tabindex="-1" style="display:none">${names.map(n=>`<option ${n===cur?'selected':''}>${n}</option>`).join("")}<option ${cur===SKIP?'selected':''}>${SKIP}</option></select><button class="imgi" onclick="$('im${idx}').classList.toggle('show')" title="看动图 / 肌肉图" aria-label="看动图与肌肉图"><svg class="ic"><use href="#i-image"/></svg></button><button class="del" onclick="this.closest('.ex').remove()" aria-label="删除这个动作"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  div.innerHTML=`<div style="font-size:12px;color:var(--muted);margin:2px 0 6px">${ic("target")} ${g}${rs.note?` <span style="color:var(--accT)">· ${rs.note}</span>`:""}</div><div class="ex-h"><div class="cb"><input class="cbi" id="cbi${idx}" value="${cur===SKIP?'':cur}" placeholder="选动作…" aria-label="选择动作" readonly autocomplete="off" onfocus="cbOpen(${idx})" onclick="cbOpen(${idx})" onblur="cbBlur(${idx})"><div class="cbl" id="cbl${idx}"><input class="cbs" id="cbs${idx}" placeholder="搜动作…" aria-label="搜索动作" tabindex="-1" autocomplete="off" oninput="cbFilter(${idx},this.value)"><div id="cbw${idx}"></div></div></div><select id="sel${idx}" onchange="onSel(${idx})" aria-label="动作" tabindex="-1" style="display:none">${names.map(n=>`<option ${n===cur?'selected':''}>${n}</option>`).join("")}<option ${cur===SKIP?'selected':''}>${SKIP}</option></select><span class="doneBadge">完成</span><button class="imgi" onclick="$('im${idx}').classList.toggle('show')" title="看动图 / 肌肉图" aria-label="看动图与肌肉图"><svg class="ic"><use href="#i-image"/></svg></button><button class="del" onclick="this.closest('.ex').remove()" aria-label="删除这个动作"><svg class="ic"><use href="#i-x"/></svg></button></div>
     
     <div class="ex-imgs" id="im${idx}"></div>
     <div id="sets${idx}">${sets.map((s,i)=>setRow(i+1,s[0],s[1],s[2],lab,_ls0[i]?[_ls0[i].w,_ls0[i].r]:null)).join("")}</div>
@@ -360,6 +377,7 @@ function refreshPh(idx){const ex=$("ex"+idx);const nm=ex.querySelector("select")
     if(b)b.placeholder=(ls[i]&&ls[i].r!=null)?ls[i].r:(b.dataset.phr||b.placeholder)})}
 let autoRest=true;
 function doneSet(b){const row=b.closest(".setrow");const on=row.classList.toggle("done");
+  const ex=b.closest(".ex");if(ex){const rows=[...ex.querySelectorAll(".setrow")];ex.classList.toggle("alldone",rows.length>0&&rows.every(r=>r.classList.contains("done")))}
   if(on&&autoRest){rtSet(60);rtToggle()}}
 function collect(){const exs=[];
   document.querySelectorAll("#exlist .ex").forEach(ex=>{
@@ -373,7 +391,8 @@ let rtTotal=60,rtLeft=60,rtTimer=null,rtEnd=0,rtRunning=false;
 function toggleRT(){const p=$("rtpanel");p.classList.toggle("show");if(p.classList.contains("show"))rtDisp()}
 function rtLeftNow(){return rtRunning?Math.max(0,Math.ceil((rtEnd-Date.now())/1000)):rtLeft}
 function rtDisp(){const e=$("rtDisp");if(!e)return;const L=rtLeftNow();e.textContent=L<=0?"完成":`${Math.floor(L/60)}:${String(L%60).padStart(2,"0")}`;e.style.color=L<=0?"var(--ok)":"";
-  const fb=$("fabT");if(fb){if(rtRunning&&L>0&&L<rtTotal){fb.style.display="";fb.textContent=L}else fb.style.display="none"}}
+  const fb=$("fabT");if(fb){if(rtRunning&&L>0&&L<rtTotal){fb.style.display="";fb.textContent=L}else fb.style.display="none"}
+  const arc=$("rtArc");if(arc){const C=326.7;const p=rtTotal>0?Math.min(1,Math.max(0,L/rtTotal)):0;arc.style.strokeDashoffset=(C*(1-p)).toFixed(1);arc.style.stroke=L<=0?"var(--ok)":""}}
 let draftT=null;
 function draftData(){const exs=[];document.querySelectorAll("#exlist .ex").forEach(ex=>{const name=ex.querySelector("select").value;const sets=[];
   ex.querySelectorAll(".setrow").forEach(r=>{const w=r.querySelector('[data-t="w"]').value,rr=r.querySelector('[data-t="r"]'),ri=r.querySelector('[data-t="rir"]');
@@ -411,6 +430,7 @@ function rtSet(n){rtTotal=n;rtLeft=n;rtEnd=0;rtRunning=false;clearInterval(rtTim
 function rtAdd(s){const L=rtRunning?rtLeftNow():rtLeft;rtLeft=Math.max(0,L)+s;rtTotal=Math.max(rtTotal,rtLeft);if(rtRunning)rtEnd=Date.now()+rtLeft*1000;rtDisp()}
 function rtReset(){rtLeft=rtTotal;rtEnd=0;rtRunning=false;clearInterval(rtTimer);rtTimer=null;const b=$("rtBtn");if(b)b.innerHTML=ic("play")+" 开始";rtDisp()}
 function rtToggle(){const b=$("rtBtn");if(!b)return;
+  const rg=document.querySelector(".rtRing");if(rg){rg.classList.remove("pulse");void rg.offsetWidth;rg.classList.add("pulse")}
   if(rtRunning){rtLeft=rtLeftNow();rtRunning=false;clearInterval(rtTimer);rtTimer=null;b.innerHTML=ic("play")+" 继续";rtDisp();return}
   if(rtLeft<=0)rtLeft=rtTotal;rtRunning=true;rtEnd=Date.now()+rtLeft*1000;b.innerHTML=ic("pause")+" 暂停";clearInterval(rtTimer);rtTimer=setInterval(rtTick,250);rtDisp()}
 function rtBeep(){try{const c=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.25,c.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.25);o.start(c.currentTime+t);o.stop(c.currentTime+t+.3)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
@@ -429,6 +449,7 @@ function saveDay(){const d=$("date").value;if(!d){toast("先选日期");return}
   const old=log[d]||{};
   const prs=prScan(d,exs);
   log[d]={part:curPart,exs,note:$("note").value.trim(),bw:+$("bw").value||old.bw||null,prs:prs.length?prs:null,feel:getFeel()||old.feel||null};persist();
+  const sb=document.querySelector(".save");if(sb){sb.classList.add("saved");sb.innerHTML="✓ 已保存";clearTimeout(window._svT);window._svT=setTimeout(()=>{sb.classList.remove("saved");sb.innerHTML=ic("save")+" 保存今天打卡"},1800)}
   toast(prs.length?`${ic("trophy")} ${prs.length} 个新 PR！已保存`:`${ic("save")} 已保存 `+d);renderRecent();renderStreak();clearDraft();cloudPush();}
 const CANON={"面拉":"绳索面拉","坐姿器械腿屈伸":"坐姿腿屈伸","卧姿器械腿弯举":"卧姿腿弯举","蝴蝶机夹胸":"蝴蝶机夹胸·中缝","蝴蝶机夹胸(中缝)":"蝴蝶机夹胸·中缝","蝴蝶机夹胸（中缝）":"蝴蝶机夹胸·中缝","Pendulum蹲(偏高脚位)":"钟摆深蹲（偏高脚位）","钟摆深蹲(偏高脚位)":"钟摆深蹲（偏高脚位）","V把窄距下拉·下沿":"V把窄距下拉","单臂ISO高位下拉":"单臂高位下拉","蝴蝶机下斜夹胸":"坐姿下斜夹胸","上斜推胸机":"上斜器械推胸","侧平举(站姿器械杠杆)":"站姿器械侧平举",
 "绳索直臂下压":"直臂下压（绳索或直杆）","直臂下压":"直臂下压（绳索或直杆）","绳索直臂下压(直杆)":"直臂下压（绳索或直杆）","高位直杆下压":"直臂下压（绳索或直杆）",
@@ -512,16 +533,16 @@ function recHtml(d){const r=log[d];const exs=r.exs||[];const vol=exs.reduce((a,e
   const sum=exs.length?exs.map(e=>e.name+" "+e.sets.length+"组").join(" · "):(r.note||"（无动作明细）");
   let detail="";
   if(exs.length){detail=exs.map(e=>{const ss=fmtSets(e);return `<div class="dline"><b>${e.name}</b><span>${ss}</span></div>`;}).join("");}
-  return `<div class="rec" onclick="this.querySelector('.rec-d').classList.toggle('show')"><div class="rec-h"><span><span class="chip">${r.part||'-'}</span>${d}</span><span class="d">${vol?vol.toLocaleString()+"kg":""} <span style="color:var(--accT)">${ic("chevron")}</span></span></div><div class="rec-b">${sum}</div><div class="rec-d">${(r.prs&&r.prs.length)?`<div class="dline"><b style="color:#f5c542">${ic("trophy")} PR</b><span>${r.prs.join(" · ")}</span></div>`:""}${r.bw?`<div class="dline"><b>${ic("activity")} 体重</b><span>${r.bw} kg</span></div>`:""}${detail||'<div class="dline">（无动作明细）</div>'}${r.feel?`<div class="dline"><b>体感</b><span>${[r.feel.diff?"难度 "+({1:"轻松",2:"适中",3:"吃力"})[r.feel.diff]:null,r.feel.energy?"精力 "+({1:"差",2:"一般",3:"充沛"})[r.feel.energy]:null,r.feel.sore?"酸痛 "+({1:"无",2:"轻微",3:"明显"})[r.feel.sore]:null].filter(Boolean).join(" · ")}</span></div>`:""}${r.note?`<div class="dnote">${ic("pen")} ${r.note}</div>`:''}</div></div>`;}
+  return `<div class="rec" onclick="this.querySelector('.rec-d').classList.toggle('show')"><div class="rec-h"><span><span class="chip">${r.part||'-'}</span>${d}</span><span class="d">${vol?vol.toLocaleString()+"kg":""} <span style="color:var(--accT)">${ic("chevron")}</span></span></div><div class="rec-b">${sum}</div><div class="rec-d"><div class="rec-d-in">${(r.prs&&r.prs.length)?`<div class="dline"><b style="color:#f5c542">${ic("trophy")} PR</b><span>${r.prs.join(" · ")}</span></div>`:""}${r.bw?`<div class="dline"><b>${ic("activity")} 体重</b><span>${r.bw} kg</span></div>`:""}${detail||'<div class="dline">（无动作明细）</div>'}${r.feel?`<div class="dline"><b>体感</b><span>${[r.feel.diff?"难度 "+({1:"轻松",2:"适中",3:"吃力"})[r.feel.diff]:null,r.feel.energy?"精力 "+({1:"差",2:"一般",3:"充沛"})[r.feel.energy]:null,r.feel.sore?"酸痛 "+({1:"无",2:"轻微",3:"明显"})[r.feel.sore]:null].filter(Boolean).join(" · ")}</span></div>`:""}${r.note?`<div class="dnote">${ic("pen")} ${r.note}</div>`:''}</div></div></div>`;}
 let openM=null;
-function toggleMonth(m){openM=(openM===m?"":m);renderRecent()}
+function toggleMonth(m){openM=(openM===m?"":m);document.querySelectorAll(".mgroup").forEach(g=>g.classList.toggle("open",g.dataset.m===openM))}
 function renderRecent(){renderSuggest();const ds=Object.keys(log).sort().reverse();
   if(!ds.length){$("recent").innerHTML='<div class="hint">还没有打卡记录</div>';return}
   const byM={};ds.forEach(d=>{const m=d.slice(0,7);(byM[m]=byM[m]||[]).push(d)});
   const ms=Object.keys(byM).sort().reverse();
   const cur=(openM===null)?ms[0]:openM;
   $("recent").innerHTML=ms.map(m=>{const days=byM[m];let vol=0;days.forEach(d=>{((log[d]||{}).exs||[]).forEach(e=>{if(isStrength(e.name))(e.sets||[]).forEach(s=>vol+=(s.w||0)*(s.r||0))})});
-    return `<div class="mgroup ${m===cur?'open':''}"><div class="mhead" onclick="toggleMonth('${m}')"><span>${m.slice(0,4)}年${Number(m.slice(5))}月</span><span class="mc">${days.length} 天 · ${Math.round(vol/1000)} 吨</span><svg class="ic chev"><use href="#i-chevron"/></svg></div><div class="mbody">${days.map(recHtml).join("")}</div></div>`}).join("");}
+    return `<div class="mgroup ${m===cur?'open':''}" data-m="${m}"><div class="mhead" onclick="toggleMonth('${m}')"><span>${m.slice(0,4)}年${Number(m.slice(5))}月</span><span class="mc">${days.length} 天 · ${Math.round(vol/1000)} 吨</span><svg class="ic chev"><use href="#i-chevron"/></svg></div><div class="mbody"><div class="mbody-in">${days.map(recHtml).join("")}</div></div></div>`}).join("");}
 function allMonths(){const s=new Set(Object.keys(log).map(d=>d.slice(0,7)));return [...s].sort().reverse();}
 function renderMonths(){const ms=allMonths();if(!ms.length){$("months").innerHTML="";$("reviewBody").innerHTML='<div class="hint">还没有数据</div>';return}
   const cur=$("months").dataset.cur||ms[0];$("months").dataset.cur=cur;
@@ -582,7 +603,8 @@ const CLOUD_RAW="https://raw.githubusercontent.com/fourbain-lab/xuetu-train/main
 function b64e(s){return btoa(unescape(encodeURIComponent(s)))}
 function cloudStatus(t){if($("cloudst"))$("cloudst").textContent=t}
 function setToken(){const t=prompt("粘贴 GitHub Token（repo 权限，只存你本地浏览器）");if(t){localStorage.setItem("xuetu_gh_token",t.trim());cloudStatus("已设置 token，点「立即同步」");}}
-async function cloudPull(){try{const r=await fetch(CLOUD_RAW+"?t="+Date.now());if(!r.ok)return;const d=await r.json();if(d&&Object.keys(d).length){log=Object.assign({},HISTORY,log,d);persist();renderRecent();cloudStatus("已从云端同步");}}catch(e){}}
+async function cloudPull(){let bar=null;const slot=$("recent");if(slot){slot.insertAdjacentHTML("beforebegin",'<div class="syncbar" id="syncbar"></div>');bar=$("syncbar")}
+  try{const r=await fetch(CLOUD_RAW+"?t="+Date.now());if(!r.ok)return;const d=await r.json();if(d&&Object.keys(d).length){log=Object.assign({},HISTORY,log,d);persist();renderRecent();cloudStatus("已从云端同步");}}catch(e){}finally{if(bar)bar.remove()}}
 async function cloudPush(manual){const t=localStorage.getItem("xuetu_gh_token");if(!t){if(manual)alert("先点「设置 GitHub Token」");return}try{let sha=null;const g=await fetch(CLOUD_API,{headers:{Authorization:"token "+t}});if(g.ok){const j=await g.json();sha=j.sha;}const body={message:"sync "+new Date().toISOString(),content:b64e(JSON.stringify(log))};if(sha)body.sha=sha;const r=await fetch(CLOUD_API,{method:"PUT",headers:{Authorization:"token "+t,"Content-Type":"application/json"},body:JSON.stringify(body)});if(r.ok){cloudStatus("已同步到云端 "+new Date().toLocaleTimeString());}else{cloudStatus("同步失败 "+r.status)}}catch(e){cloudStatus("同步出错")}}
 if(localStorage.getItem("xuetu_gh_token"))cloudStatus("云同步已开启");
 cloudPull();
