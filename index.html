@@ -116,7 +116,6 @@ button.idx::after{content:'';position:absolute;inset:-8px}
 .ic-h1{width:20px;height:20px;vertical-align:-3px}
 .fab{position:fixed;right:16px;bottom:16px;width:54px;height:54px;border-radius:50%;background:var(--acc);color:#fff;border:none;display:flex;align-items:center;justify-content:center;z-index:999;box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:pointer;touch-action:none;user-select:none}
 .fab .ic{width:22px;height:22px}
-.fab.scrolling{opacity:.35;transform:scale(.86);transition:opacity .2s,transform .2s}
 .fab .fb{position:absolute;top:-6px;right:-6px;background:var(--card);color:var(--fg);font-size:11px;font-weight:700;padding:2px 6px;border-radius:9px;min-width:28px;text-align:center;border:1px solid var(--line)}
 .rtpanel{position:fixed;right:16px;bottom:80px;width:250px;background:var(--card);border-radius:14px;padding:14px;z-index:60;display:none;box-shadow:0 12px 34px rgba(0,0,0,.55)}
 .rtpanel.show{display:block;transform-origin:100% 100%;animation:rtIn 160ms var(--ease-out)}
@@ -591,7 +590,6 @@ $("date").value=todayStr();
 renderParts();pickPart("胸");renderRecent();renderStreak();renderSuggest();
 restoreDraft();
 document.addEventListener("input",scheduleDraft);document.addEventListener("change",scheduleDraft);
-let _fabT=null;window.addEventListener("scroll",()=>{const f=$("fab");if(!f)return;f.classList.add("scrolling");clearTimeout(_fabT);_fabT=setTimeout(()=>f.classList.remove("scrolling"),700)},{passive:true});
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;
   const l=document.querySelector(".cbl.show");if(l){l.classList.remove("show");return}
   if(document.body.classList.contains("libopen")){closeLib();return}
