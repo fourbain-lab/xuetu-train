@@ -304,15 +304,18 @@ const SKIP="没做";
 function kindOf(name){const a=LIBMAP[name];if(!a)return "s";const g=a.g.join("|");return g.includes("有氧")?"cardio":g.includes("拉伸")?"stretch":g.includes("热身")?"warm":"s"}
 function isStrength(n){return kindOf(n)==="s"}
 function fmtSets(e){const k=kindOf(e.name),ss=e.sets||[];
-  if(k==="cardio")return ss.map(s=>`${s.r||0}分钟${s.w?"（档位"+s.w+"）":""}`).join("　");
+  if(k==="cardio")return ss.map(s=>`${s.r||0}分钟${s.w?"（"+s.w+"）":""}`).join("　");
   if(k==="stretch")return ss.map(s=>`${s.w||s.r||0}秒`).join("　");
   return ss.map((s,i)=>`R${i+1} ${s.w||0}×${s.r||0}${k==="s"&&s.rir!=null?" · RIR"+s.rir:""}`).join("　")}
 function labOf(g){g=String(g);if(g.includes("有氧"))return ["坡度/速度"," · ","分钟",false,"有氧"];
   if(g.includes("拉伸"))return ["秒",null,null,false,"拉伸"];
   if(g.includes("热身"))return ["轻重量","kg×","次数",false,"热身"];return ["重量","kg×","次数",true,"R"]}
 function setRow(n,w,r,rir,lab,ph){lab=lab||["重量","kg×","次数",true,"R"];
+  const aer=lab[4]==="有氧";
+  const wFilt=aer?"this.value=this.value.replace(/[^0-9./]/g,'')":"this.value=this.value.replace(/[^0-9.]/g,'')";
+  const wMode=aer?"text":"decimal";
   return `<div class="setrow"><button class="idx" onclick="doneSet(this)" title="点一下标记完成" aria-label="标记第${n}组完成">${lab[4]}${n}</button>
-  <input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" oninput="this.value=this.value.replace(/[^0-9.]/g,'')" placeholder="${(ph&&ph[0]!=null)?ph[0]:lab[0]}" data-phw="${lab[0]}" value="${w==null?'':w}" data-t="w" aria-label="第${n}组重量" style="flex:1.2">
+  <input type="text" inputmode="${wMode}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" oninput="${wFilt}" placeholder="${(ph&&ph[0]!=null)?ph[0]:lab[0]}" data-phw="${lab[0]}" value="${w==null?'':w}" data-t="w" aria-label="第${n}组重量" style="flex:1.2">
   <span class="sl">${lab[1]||""}</span>${lab[2]!=null?`<input type="text" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="${(ph&&ph[1]!=null)?ph[1]:lab[2]}" data-phr="${lab[2]}" value="${r==null?'':r}" data-t="r" aria-label="第${n}组次数" style="flex:1">`:""}
   ${lab[3]?`<span class="sl">RIR</span><input type="text" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="2" value="${rir==null?'':rir}" data-t="rir" aria-label="第${n}组RIR" style="flex:.8">`:""}
   <button class="del" onclick="this.parentNode.remove()" aria-label="删除这组"><svg class="ic"><use href="#i-x"/></svg></button></div>`;}
@@ -390,7 +393,7 @@ function collect(){const exs=[];
     const name=ex.querySelector("select").value;if(name===SKIP)return;const sets=[];
     ex.querySelectorAll(".setrow").forEach(r=>{
       const w=r.querySelector('[data-t="w"]').value,rr=r.querySelector('[data-t="r"]'),ri=r.querySelector('[data-t="rir"]');
-      if(w||(rr&&rr.value))sets.push({w:+w||0,r:+(rr?rr.value:0)||0,rir:+(ri?ri.value:0)||0});});
+      if(w||(rr&&rr.value))sets.push({w:w.includes("/")?w:(+w||0),r:+(rr?rr.value:0)||0,rir:+(ri?ri.value:0)||0});});
     if(name&&sets.length)exs.push({name,sets});});
   return exs;}
 let rtTotal=60,rtLeft=60,rtTimer=null,rtEnd=0,rtRunning=false;
