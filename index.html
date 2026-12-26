@@ -485,10 +485,20 @@ function noteFor(name){
   if(kindOf(name)!=="s")return "按计划";
   const L=lastOf(name);if(!L)return "首次 · 按计划";
   const ss=(L.ex.sets||[]).filter(s=>s&&s.w);if(!ss.length)return "无上次重量";
+  const dayNote=((L.ex.note||"")+" "+((log[L.d]||{}).note||""));
+  if(/痛|响|不适/.test(dayNote))return "先护肩，不加";
   const last=ss[ss.length-1];
-  if((last.rir||0)>=2)return "建议 +2.5kg";
-  if((last.rir||0)<=0)return "上次力竭 · 维持";
-  return "维持上次"}
+  if((last.rir||0)<=0)return "力竭 · 维持或降档";
+  const plan=(PLAN[curPart]||[]).find(a=>a.n===name);
+  const rr=((plan&&plan.sets)||ss.map(s=>[null,s.r])).map(x=>x[1]).filter(Boolean);
+  const cc={};rr.forEach(v=>cc[v]=(cc[v]||0)+1);const tgt=+(rr.sort((a,b)=>cc[b]-cc[a])[0]||12);
+  const allTop=ss.every(s=>(s.r||0)>=tgt);
+  if(allTop&&(last.rir||0)>=2){
+    const lower=/腿|蹲|臀|髋|小腿|股|腓/.test(name);
+    return lower?"建议 +5kg":"建议 +2.5kg";
+  }
+  return allTop?"维持上次":"先把次数做满";
+}
 function recSets(a){const d=(a&&a.sets)||[];
   if(!d.length||kindOf(a.n)!=="s")return {sets:d,note:""};
   const L=lastOf(a.n);if(!L)return {sets:d,note:""};
