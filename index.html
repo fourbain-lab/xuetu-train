@@ -40,7 +40,7 @@ body.libopen .fab{display:none}
 .lb-tag{float:right;font-size:12px;color:var(--ok);font-weight:700}
 .mini-btn{background:#2b3447;border:none;color:#fff;border-radius:6px;padding:6px 12px;font-size:13px;cursor:pointer;margin-left:8px}
 .mini-btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
-.ex{animation:cardIn 260ms var(--ease-out) both;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.ex{position:relative;animation:cardIn 260ms var(--ease-out) backwards;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
 .ex-h{display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
 .ex-h .nm{font-weight:700;font-size:15px}
 .ex-h .en{color:var(--dim);font-size:12px;margin-top:2px}
@@ -90,6 +90,7 @@ button.idx{position:relative;background:none;border:1px solid var(--line);border
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cal .c{aspect-ratio:1;border-radius:5px;background:#12151c;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--dim);line-height:1.1}
 .cal .c.lk{cursor:pointer}
+.ex:has(.cbl.show){z-index:300}
 .ex.alldone{border-color:rgba(0,168,142,.6)}
 .doneBadge{display:none;align-items:center;gap:4px;color:var(--ok);border:1px solid rgba(0,168,142,.45);border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;flex:none}
 .ex.alldone .doneBadge{display:inline-flex;animation:paneIn 200ms var(--ease-out)}
